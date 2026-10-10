@@ -1,0 +1,42 @@
+package clinica.sistemaGestao.entitys;
+
+import java.time.LocalDate;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@Entity
+public class Setor {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long idSetor;
+
+    private String nomeSetor;
+
+    private String emailSetor;
+
+    private String telefoneSetor;
+
+    private LocalDate dataCadastroSetor;
+
+    private Boolean statusSetor;
+
+    @ManyToOne
+    @JoinColumn(name = "id_usuario_responsavel")
+    private Usuario usuarioResponsavel;
+
+    @ManyToOne
+    @JoinColumn(name = "id_clinica")
+    private Clinica clinica;
+}
