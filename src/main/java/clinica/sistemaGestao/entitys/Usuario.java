@@ -1,12 +1,18 @@
 package clinica.sistemaGestao.entitys;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,6 +22,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
+@Inheritance(strategy = InheritanceType.JOINED)
 public class Usuario {
 
     @Id
@@ -36,9 +43,13 @@ public class Usuario {
 
     private Boolean statusUsuario;
 
-    @ManyToOne
-    @JoinColumn(name = "id_perfil")
-    private Perfil perfil;
+    @ManyToMany
+    @JoinTable(
+        name = "perfil_usuario",
+        joinColumns = @JoinColumn(name = "id_usuario"),
+        inverseJoinColumns = @JoinColumn(name = "id_perfil")
+    )
+    private Set<Perfil> perfis = new HashSet<>();
 
     @ManyToOne
     @JoinColumn(name = "id_setor")

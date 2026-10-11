@@ -19,7 +19,7 @@ public class Clinica {
 
 	@Id
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	private Long id;
+	private Long idClinica;
 	
 	private String razaoSocial;
 	@Column(nullable = false,unique=true)
