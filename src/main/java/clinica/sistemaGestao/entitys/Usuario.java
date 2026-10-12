@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
+import clinica.sistemaGestao.dtos.UsuarioDTO;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -25,7 +26,17 @@ import lombok.Setter;
 @Inheritance(strategy = InheritanceType.JOINED)
 public class Usuario {
 
-    @Id
+    public Usuario(UsuarioDTO dto) {
+    	setNomeUsuario(dto.nome());
+    	setCpfUsuario(dto.cpf());
+    	setDataCadastroUsuario(LocalDate.now());
+    	setEmailUsuario(dto.email());
+    	setFuncaoUsuario(dto.funcao());
+    	setPerfis(dto.perfis());
+    	setSetor(dto.setor());
+	}
+
+	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idUsuario;
 
@@ -41,7 +52,7 @@ public class Usuario {
 
     private LocalDate dataCadastroUsuario;
 
-    private Boolean statusUsuario;
+    private Boolean statusUsuario=true;
 
     @ManyToMany
     @JoinTable(

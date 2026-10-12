@@ -8,4 +8,5 @@ import clinica.sistemaGestao.entitys.Usuario;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Long>{
 	Optional<Usuario> findByEmailUsuario(String email);
+	Optional<Usuario> findByCpfUsuario(String cpf);
 }

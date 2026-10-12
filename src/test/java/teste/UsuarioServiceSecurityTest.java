@@ -14,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import clinica.sistemaGestao.entitys.Usuario;
 import clinica.sistemaGestao.repository.UsuarioRepository;
@@ -32,35 +33,30 @@ public class UsuarioServiceSecurityTest {
     @Test
     void deveCarregarUsuarioComPerfilAdministrador() {
 
-        // 1. Criamos um perfil de teste
         Perfil perfil = new Perfil();
         perfil.setNomePerfil("ADMINISTRADOR");
 
-        // 2. Criamos um usuario de teste
         Usuario usuario = new Usuario();
 
         usuario.setEmailUsuario("admin@clinica.com");
         usuario.setSenhaArmazenada("hash_teste");
-        usuario.setStatusUsuario(true);
+        usuario.setCpfUsuario("525625");
         usuario.setPerfis(Set.of(perfil));
 
-        // 3. Simulamos a consulta ao banco
-        when(repository.findByEmailUsuario("admin@clinica.com"))
+        when(repository.findByCpfUsuario("525625"))
             .thenReturn(Optional.of(usuario));
-
-        // 4. Executamos seu metodo real
+        
+     
         UserDetails resultado =
             usuarioServiceSecurity.loadUserByUsername(
-                "admin@clinica.com"
+                "525625"
             );
 
-        // 5. Verificamos o usuario retornado
         assertEquals(
-            "admin@clinica.com",
+            "525625",
             resultado.getUsername()
         );
 
-        // 6. Verificamos o perfil do usuario
         assertTrue(
             resultado.getAuthorities()
                 .stream()
@@ -72,5 +68,38 @@ public class UsuarioServiceSecurityTest {
 
         // 7. Verificamos se esta habilitado
         assertTrue(resultado.isEnabled());
+    }
+    @Test
+    void deveLancarExcecaoQuandoUsuarioNaoExistir() {
+
+        when(repository.findByCpfUsuario("999999"))
+            .thenReturn(Optional.empty());
+
+        assertThrows(
+            UsernameNotFoundException.class,
+            () -> usuarioServiceSecurity.loadUserByUsername("999999")
+        );
+
+        verify(repository).findByCpfUsuario("999999");
+    }
+    @Test
+    void deveIdentificarUsuarioInativo() {
+
+        Usuario usuario = new Usuario();
+        usuario.setCpfUsuario("525625");
+        usuario.setEmailUsuario("admin@clinica.com");
+        usuario.setSenhaArmazenada("hash_teste");
+        usuario.setStatusUsuario(false);
+        usuario.setPerfis(Set.of());
+
+        when(repository.findByCpfUsuario("525625"))
+            .thenReturn(Optional.of(usuario));
+
+        UserDetails resultado =
+            usuarioServiceSecurity.loadUserByUsername("525625");
+
+        assertFalse(resultado.isEnabled());
+
+        verify(repository).findByCpfUsuario("525625");
     }
 }
