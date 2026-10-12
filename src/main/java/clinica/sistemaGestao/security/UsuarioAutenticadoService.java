@@ -7,8 +7,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import clinica.sistemaGestao.entitys.Usuario;
+import clinica.sistemaGestao.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
-import repository.UsuarioRepository;
 
 @Service
 @RequiredArgsConstructor
