@@ -37,6 +37,6 @@ public class Setor {
     private Usuario usuarioResponsavel;
 
     @ManyToOne
-    @JoinColumn(name = "id_clinica")
+    @JoinColumn(name = "id_clinica",nullable = false)
     private Clinica clinica;
 }
