@@ -54,5 +54,7 @@ public class Usuario {
     @ManyToOne
     @JoinColumn(name = "id_setor")
     private Setor setor;
+    
+    private String senhaArmazenada;
 }
 
