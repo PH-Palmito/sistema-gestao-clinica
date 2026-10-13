@@ -24,6 +24,7 @@ import clinica.sistemaGestao.entitys.Setor;
 import clinica.sistemaGestao.entitys.Usuario;
 import clinica.sistemaGestao.repository.UsuarioRepository;
 import clinica.sistemaGestao.security.service.UsuarioCadastroService;
+import clinica.sistemaGestao.service.LogAdministrativoService;
 
 @ExtendWith(MockitoExtension.class)
 public class UsuarioCadastroServiceTest {
@@ -33,6 +34,9 @@ public class UsuarioCadastroServiceTest {
 
 	@Mock
 	private PasswordEncoder passwordEncoder;
+
+	@Mock
+	private LogAdministrativoService logService;
 
 	@InjectMocks
 	private UsuarioCadastroService cadastroService;

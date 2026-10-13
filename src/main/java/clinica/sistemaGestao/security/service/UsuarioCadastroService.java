@@ -4,9 +4,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import clinica.sistemaGestao.dtos.UsuarioDTO;
+import clinica.sistemaGestao.entitys.AcaoAdministrativa;
 import clinica.sistemaGestao.entitys.Usuario;
 import clinica.sistemaGestao.repository.UsuarioRepository;
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
+import clinica.sistemaGestao.service.LogAdministrativoService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -15,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 public class UsuarioCadastroService {
 	private final UsuarioRepository usuarioRepository;
 	private final PasswordEncoder passwordEncoder;
+	private final LogAdministrativoService logService;
 
 	@ExigirPerfil({ "ADMINISTRADOR" })
 	@Transactional
@@ -27,7 +30,12 @@ public class UsuarioCadastroService {
 		Usuario usuario = new Usuario(dto);
 		usuario.setSenhaArmazenada(passwordEncoder.encode(senha));
 
-		return usuarioRepository.save(usuario);
+		usuario = usuarioRepository.save(usuario);
+
+		logService.registrar(AcaoAdministrativa.CRIACAO, "USUARIO", usuario.getIdUsuario(),
+				"Usuário cadastrado: " + usuario.getNomeUsuario());
+
+		return usuario;
 	}
 
 }
