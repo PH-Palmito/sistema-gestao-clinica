@@ -25,7 +25,8 @@ public class UsuarioAutenticadoService {
 			throw new AuthenticationCredentialsNotFoundException("Usuário não autenticado");
 		}
 
-		return usuarioRepository.findByEmailUsuario(auth.getName()).orElseThrow(
+		// o subject do JWT é o CPF (ver TokenService / UsuarioServiceSecurity)
+		return usuarioRepository.findByCpfUsuario(auth.getName()).orElseThrow(
 				() -> new AuthenticationCredentialsNotFoundException("Usuário autenticado não encontrado"));
 	}
 }
