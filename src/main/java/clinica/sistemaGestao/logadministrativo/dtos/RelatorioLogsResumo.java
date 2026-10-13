@@ -1,4 +1,4 @@
-package clinica.sistemaGestao.dtos;
+package clinica.sistemaGestao.logadministrativo.dtos;
 
 import java.time.LocalDate;
 import java.util.Map;

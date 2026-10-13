@@ -1,4 +1,4 @@
-package clinica.sistemaGestao.entitys;
+package clinica.sistemaGestao.logadministrativo.entitys;
 
 public enum AcaoAdministrativa {
 	CRIACAO,

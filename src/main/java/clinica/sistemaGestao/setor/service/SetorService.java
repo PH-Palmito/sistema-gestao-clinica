@@ -1,21 +1,22 @@
-package clinica.sistemaGestao.service;
+package clinica.sistemaGestao.setor.service;
 
 import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import clinica.sistemaGestao.dtos.SetorRequest;
-import clinica.sistemaGestao.dtos.SetorResponse;
-import clinica.sistemaGestao.entitys.AcaoAdministrativa;
 import clinica.sistemaGestao.entitys.Setor;
 import clinica.sistemaGestao.exception.RecursoNaoEncontradoException;
-import clinica.sistemaGestao.repository.ClinicaRepository;
-import clinica.sistemaGestao.repository.SetorRepository;
 import clinica.sistemaGestao.repository.UsuarioRepository;
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import clinica.sistemaGestao.clinica.repository.ClinicaRepository;
+import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
+import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
+import clinica.sistemaGestao.setor.dtos.SetorRequest;
+import clinica.sistemaGestao.setor.dtos.SetorResponse;
+import clinica.sistemaGestao.setor.repository.SetorRepository;
 
 @Service
 @RequiredArgsConstructor

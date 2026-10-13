@@ -24,7 +24,7 @@ import clinica.sistemaGestao.entitys.Setor;
 import clinica.sistemaGestao.entitys.Usuario;
 import clinica.sistemaGestao.repository.UsuarioRepository;
 import clinica.sistemaGestao.security.service.UsuarioCadastroService;
-import clinica.sistemaGestao.service.LogAdministrativoService;
+import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
 
 @ExtendWith(MockitoExtension.class)
 public class UsuarioCadastroServiceTest {

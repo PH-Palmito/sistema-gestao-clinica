@@ -1,4 +1,4 @@
-package clinica.sistemaGestao.controller;
+package clinica.sistemaGestao.convenio.controller;
 
 import java.net.URI;
 import java.util.List;
@@ -15,11 +15,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import clinica.sistemaGestao.dtos.ConvenioRequest;
-import clinica.sistemaGestao.dtos.ConvenioResponse;
-import clinica.sistemaGestao.service.ConvenioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import clinica.sistemaGestao.convenio.dtos.ConvenioRequest;
+import clinica.sistemaGestao.convenio.dtos.ConvenioResponse;
+import clinica.sistemaGestao.convenio.service.ConvenioService;
 
 @RestController
 @RequestMapping("/api/admin/convenios")

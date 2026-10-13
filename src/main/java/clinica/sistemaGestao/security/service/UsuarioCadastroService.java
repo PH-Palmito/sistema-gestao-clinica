@@ -4,13 +4,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import clinica.sistemaGestao.dtos.UsuarioDTO;
-import clinica.sistemaGestao.entitys.AcaoAdministrativa;
 import clinica.sistemaGestao.entitys.Usuario;
 import clinica.sistemaGestao.repository.UsuarioRepository;
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
-import clinica.sistemaGestao.service.LogAdministrativoService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
+import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
 
 @Service
 @RequiredArgsConstructor

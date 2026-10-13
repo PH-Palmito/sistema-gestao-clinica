@@ -1,9 +1,9 @@
-package clinica.sistemaGestao.dtos;
+package clinica.sistemaGestao.logadministrativo.dtos;
 
 import java.time.LocalDateTime;
+import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
+import clinica.sistemaGestao.logadministrativo.entitys.LogAdministrativo;
 
-import clinica.sistemaGestao.entitys.AcaoAdministrativa;
-import clinica.sistemaGestao.entitys.LogAdministrativo;
 
 public record LogAdministrativoResponse(
 		Long idLog,

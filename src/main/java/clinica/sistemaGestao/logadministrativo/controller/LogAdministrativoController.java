@@ -1,4 +1,4 @@
-package clinica.sistemaGestao.controller;
+package clinica.sistemaGestao.logadministrativo.controller;
 
 import java.time.LocalDate;
 
@@ -12,12 +12,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import clinica.sistemaGestao.dtos.LogAdministrativoResponse;
-import clinica.sistemaGestao.dtos.LogFiltro;
-import clinica.sistemaGestao.dtos.RelatorioLogsResumo;
-import clinica.sistemaGestao.entitys.AcaoAdministrativa;
-import clinica.sistemaGestao.service.LogAdministrativoService;
 import lombok.RequiredArgsConstructor;
+import clinica.sistemaGestao.logadministrativo.dtos.LogAdministrativoResponse;
+import clinica.sistemaGestao.logadministrativo.dtos.LogFiltro;
+import clinica.sistemaGestao.logadministrativo.dtos.RelatorioLogsResumo;
+import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
+import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
 
 @RestController
 @RequestMapping("/api/admin/logs")

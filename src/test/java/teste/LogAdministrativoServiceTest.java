@@ -19,14 +19,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Pageable;
 
-import clinica.sistemaGestao.dtos.LogFiltro;
-import clinica.sistemaGestao.dtos.RelatorioLogsResumo;
-import clinica.sistemaGestao.entitys.AcaoAdministrativa;
-import clinica.sistemaGestao.entitys.LogAdministrativo;
 import clinica.sistemaGestao.entitys.Usuario;
-import clinica.sistemaGestao.repository.LogAdministrativoRepository;
 import clinica.sistemaGestao.security.service.UsuarioAutenticadoService;
-import clinica.sistemaGestao.service.LogAdministrativoService;
+import clinica.sistemaGestao.logadministrativo.dtos.LogFiltro;
+import clinica.sistemaGestao.logadministrativo.dtos.RelatorioLogsResumo;
+import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
+import clinica.sistemaGestao.logadministrativo.entitys.LogAdministrativo;
+import clinica.sistemaGestao.logadministrativo.repository.LogAdministrativoRepository;
+import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
 
 @ExtendWith(MockitoExtension.class)
 public class LogAdministrativoServiceTest {

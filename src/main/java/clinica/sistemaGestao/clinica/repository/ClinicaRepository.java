@@ -1,4 +1,4 @@
-package clinica.sistemaGestao.repository;
+package clinica.sistemaGestao.clinica.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

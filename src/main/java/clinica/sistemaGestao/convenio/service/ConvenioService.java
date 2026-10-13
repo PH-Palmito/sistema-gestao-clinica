@@ -1,19 +1,20 @@
-package clinica.sistemaGestao.service;
+package clinica.sistemaGestao.convenio.service;
 
 import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import clinica.sistemaGestao.dtos.ConvenioRequest;
-import clinica.sistemaGestao.dtos.ConvenioResponse;
-import clinica.sistemaGestao.entitys.AcaoAdministrativa;
 import clinica.sistemaGestao.entitys.Convenio;
 import clinica.sistemaGestao.exception.RecursoNaoEncontradoException;
-import clinica.sistemaGestao.repository.ConvenioRepository;
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import clinica.sistemaGestao.convenio.dtos.ConvenioRequest;
+import clinica.sistemaGestao.convenio.dtos.ConvenioResponse;
+import clinica.sistemaGestao.convenio.repository.ConvenioRepository;
+import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
+import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
 
 @Service
 @RequiredArgsConstructor

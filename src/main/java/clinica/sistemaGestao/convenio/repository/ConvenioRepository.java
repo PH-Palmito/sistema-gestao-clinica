@@ -1,4 +1,4 @@
-package clinica.sistemaGestao.repository;
+package clinica.sistemaGestao.convenio.repository;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package clinica.sistemaGestao.service;
+package clinica.sistemaGestao.logadministrativo.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -12,17 +12,17 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
-import clinica.sistemaGestao.dtos.LogAdministrativoResponse;
-import clinica.sistemaGestao.dtos.LogFiltro;
-import clinica.sistemaGestao.dtos.RelatorioLogsResumo;
-import clinica.sistemaGestao.entitys.AcaoAdministrativa;
-import clinica.sistemaGestao.entitys.LogAdministrativo;
-import clinica.sistemaGestao.repository.LogAdministrativoRepository;
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
 import clinica.sistemaGestao.security.service.UsuarioAutenticadoService;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import clinica.sistemaGestao.logadministrativo.dtos.LogAdministrativoResponse;
+import clinica.sistemaGestao.logadministrativo.dtos.LogFiltro;
+import clinica.sistemaGestao.logadministrativo.dtos.RelatorioLogsResumo;
+import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
+import clinica.sistemaGestao.logadministrativo.entitys.LogAdministrativo;
+import clinica.sistemaGestao.logadministrativo.repository.LogAdministrativoRepository;
 
 @Service
 @RequiredArgsConstructor

@@ -1,4 +1,4 @@
-package clinica.sistemaGestao.repository;
+package clinica.sistemaGestao.setor.repository;
 
 import java.util.List;
 

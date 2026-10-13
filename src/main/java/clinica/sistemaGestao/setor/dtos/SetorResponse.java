@@ -1,4 +1,4 @@
-package clinica.sistemaGestao.dtos;
+package clinica.sistemaGestao.setor.dtos;
 
 import java.time.LocalDate;
 

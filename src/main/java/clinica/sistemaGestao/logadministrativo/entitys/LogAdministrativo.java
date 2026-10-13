@@ -1,6 +1,8 @@
-package clinica.sistemaGestao.entitys;
+package clinica.sistemaGestao.logadministrativo.entitys;
 
 import java.time.LocalDateTime;
+
+import clinica.sistemaGestao.entitys.Usuario;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

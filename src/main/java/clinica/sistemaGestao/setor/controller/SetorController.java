@@ -1,4 +1,4 @@
-package clinica.sistemaGestao.controller;
+package clinica.sistemaGestao.setor.controller;
 
 import java.net.URI;
 import java.util.List;
@@ -15,11 +15,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import clinica.sistemaGestao.dtos.SetorRequest;
-import clinica.sistemaGestao.dtos.SetorResponse;
-import clinica.sistemaGestao.service.SetorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import clinica.sistemaGestao.setor.dtos.SetorRequest;
+import clinica.sistemaGestao.setor.dtos.SetorResponse;
+import clinica.sistemaGestao.setor.service.SetorService;
 
 @RestController
 @RequestMapping("/api/admin/setores")
