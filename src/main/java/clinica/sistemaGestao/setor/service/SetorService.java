@@ -5,19 +5,19 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import clinica.sistemaGestao.clinica.repository.ClinicaRepository;
 import clinica.sistemaGestao.entitys.Setor;
 import clinica.sistemaGestao.exception.RecursoNaoEncontradoException;
-import clinica.sistemaGestao.repository.UsuarioRepository;
-import clinica.sistemaGestao.security.annotation.ExigirPerfil;
-import clinica.sistemaGestao.security.annotation.PerfilNome;
-import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
-import clinica.sistemaGestao.clinica.repository.ClinicaRepository;
 import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
 import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
+import clinica.sistemaGestao.security.annotation.ExigirPerfil;
+import clinica.sistemaGestao.security.annotation.PerfilNome;
 import clinica.sistemaGestao.setor.dtos.SetorRequest;
 import clinica.sistemaGestao.setor.dtos.SetorResponse;
 import clinica.sistemaGestao.setor.repository.SetorRepository;
+import clinica.sistemaGestao.usuario.service.UsuarioService;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
@@ -27,10 +27,10 @@ public class SetorService {
 
 	private final SetorRepository setorRepository;
 	private final ClinicaRepository clinicaRepository;
-	private final UsuarioRepository usuarioRepository;
+	private final UsuarioService usuarioService;
 	private final LogAdministrativoService logService;
 
-	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
+	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
 	@Transactional
 	public SetorResponse criar(SetorRequest dto) {
 
@@ -50,18 +50,18 @@ public class SetorService {
 		return SetorResponse.from(setor);
 	}
 
-	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
+	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
 	public List<SetorResponse> listar(Boolean ativo) {
 		List<Setor> setores = ativo == null ? setorRepository.findAll() : setorRepository.findByStatusSetor(ativo);
 		return setores.stream().map(SetorResponse::from).toList();
 	}
 
-	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
+	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
 	public SetorResponse buscarPorId(Long id) {
 		return SetorResponse.from(obter(id));
 	}
 
-	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
+	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
 	@Transactional
 	public SetorResponse atualizar(Long id, SetorRequest dto) {
 
@@ -81,13 +81,13 @@ public class SetorService {
 	}
 
 	// exclusão lógica: usuários e históricos continuam apontando para o setor
-	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
+	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
 	@Transactional
 	public SetorResponse inativar(Long id) {
 		return alterarStatus(id, false);
 	}
 
-	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
+	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
 	@Transactional
 	public SetorResponse reativar(Long id) {
 		return alterarStatus(id, true);
@@ -117,9 +117,8 @@ public class SetorService {
 		setor.setTelefoneSetor(dto.telefoneSetor());
 		setor.setClinica(clinicaRepository.findById(dto.idClinica())
 				.orElseThrow(() -> new RecursoNaoEncontradoException("CLÍNICA NÃO ENCONTRADA")));
-		setor.setUsuarioResponsavel(dto.idUsuarioResponsavel() == null ? null
-				: usuarioRepository.findById(dto.idUsuarioResponsavel())
-						.orElseThrow(() -> new RecursoNaoEncontradoException("USUÁRIO RESPONSÁVEL NÃO ENCONTRADO")));
+		setor.setUsuarioResponsavel(
+				dto.idUsuarioResponsavel() == null ? null : usuarioService.buscarId(dto.idUsuarioResponsavel()));
 	}
 
 	private Setor obter(Long id) {

@@ -9,20 +9,20 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import clinica.sistemaGestao.entitys.Usuario;
-import clinica.sistemaGestao.repository.UsuarioRepository;
+import clinica.sistemaGestao.usuario.repository.UsuarioRepository;
+import clinica.sistemaGestao.usuario.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class UsuarioServiceSecurity implements UserDetailsService {
 
-	private final UsuarioRepository repository;
+	private final UsuarioService usuarioService;
 
 	@Override
 	public UserDetails loadUserByUsername(String cpf) throws UsernameNotFoundException {
 
-		Usuario usuario = repository.findByCpfUsuario(cpf)
-				.orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
+		Usuario usuario = usuarioService.buscarViaCPF(cpf);
 
 		List<String> permissoes = usuario.getPerfis().stream().map(perfil -> "ROLE_" + perfil.getNomePerfil()).toList();
 

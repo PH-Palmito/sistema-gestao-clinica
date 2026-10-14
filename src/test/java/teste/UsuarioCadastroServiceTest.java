@@ -21,9 +21,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import clinica.sistemaGestao.entitys.Perfil;
 import clinica.sistemaGestao.entitys.Setor;
 import clinica.sistemaGestao.entitys.Usuario;
-import clinica.sistemaGestao.repository.UsuarioRepository;
 import clinica.sistemaGestao.security.dtos.UsuarioDTO;
 import clinica.sistemaGestao.security.service.UsuarioCadastroService;
+import clinica.sistemaGestao.usuario.repository.UsuarioRepository;
 import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
 
 @ExtendWith(MockitoExtension.class)

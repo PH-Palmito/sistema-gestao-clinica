@@ -1,4 +1,4 @@
-package clinica.sistemaGestao.repository;
+package clinica.sistemaGestao.usuario.repository;
 
 import java.util.Optional;
 

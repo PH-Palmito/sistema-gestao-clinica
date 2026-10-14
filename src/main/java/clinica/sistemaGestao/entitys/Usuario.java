@@ -15,10 +15,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
+import lombok.experimental.SuperBuilder;
+@SuperBuilder
 @Getter
 @Setter
 @NoArgsConstructor
@@ -51,9 +53,9 @@ public class Usuario {
     private String funcaoUsuario;
 
     private LocalDate dataCadastroUsuario;
-
+    @Builder.Default
     private Boolean statusUsuario=true;
-
+    @Builder.Default
     @ManyToMany
     @JoinTable(
         name = "perfil_usuario",
@@ -67,5 +69,9 @@ public class Usuario {
     private Setor setor;
     
     private String senhaArmazenada;
+    
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_clinica", nullable = false)
+    private Clinica clinica;
 }
 

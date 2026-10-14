@@ -17,9 +17,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import clinica.sistemaGestao.entitys.Usuario;
-import clinica.sistemaGestao.repository.UsuarioRepository;
 import clinica.sistemaGestao.entitys.Perfil;
 import clinica.sistemaGestao.security.UsuarioServiceSecurity;
+import clinica.sistemaGestao.usuario.repository.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
 public class UsuarioServiceSecurityTest {
