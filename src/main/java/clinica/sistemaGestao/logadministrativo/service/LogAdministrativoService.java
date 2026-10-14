@@ -10,6 +10,10 @@ import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
@@ -37,19 +41,19 @@ public class LogAdministrativoService {
 	// chamado pelos outros services, dentro da mesma transação da ação registrada
 	@Transactional
 	public LogAdministrativo registrar(AcaoAdministrativa acao, String entidade, Long idEntidade, String descricao) {
-
+		String cpf = obterCpfAutenticado();
 		LogAdministrativo log = new LogAdministrativo();
 		log.setDataHoraLog(LocalDateTime.now());
 		log.setAcaoLog(acao);
 		log.setEntidadeLog(entidade);
 		log.setIdEntidadeLog(idEntidade);
-		log.setDescricaoLog(descricao);
+		log.setDescricaoLog(descricao + " | REALIZADA PELO CPF: " + cpf);
 		log.setUsuarioExecutante(usuarioAutenticadoService.obterUsuario());
 
 		return logRepository.save(log);
 	}
 
-	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
+	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
 	public Page<LogAdministrativoResponse> buscar(LogFiltro filtro, Pageable pageable) {
 
 		validarPeriodo(filtro.inicio(), filtro.fim());
@@ -57,7 +61,7 @@ public class LogAdministrativoService {
 		return logRepository.findAll(especificacao(filtro), pageable).map(LogAdministrativoResponse::from);
 	}
 
-	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
+	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
 	public RelatorioLogsResumo resumir(LocalDate inicio, LocalDate fim) {
 
 		LocalDate fimPeriodo = fim != null ? fim : LocalDate.now();
@@ -113,5 +117,18 @@ public class LogAdministrativoService {
 		Map<String, Long> resultado = new LinkedHashMap<>();
 		linhas.forEach(linha -> resultado.put(String.valueOf(linha[0]), (Long) linha[1]));
 		return resultado;
+	}
+
+	private String obterCpfAutenticado() {
+
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+		if (authentication == null || !authentication.isAuthenticated()
+				|| authentication instanceof AnonymousAuthenticationToken) {
+
+			throw new AccessDeniedException("USUÁRIO NÃO AUTENTICADO");
+		}
+
+		return authentication.getName();
 	}
 }
