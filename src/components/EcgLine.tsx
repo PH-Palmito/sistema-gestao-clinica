@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { usePrefereMenosMovimento } from "@/hooks/usePrefereMenosMovimento";
 
 // Um batimento (onda P, complexo QRS e onda T) em 150px de largura.
 function batimento(x: number) {
@@ -19,7 +20,7 @@ const CAMINHO = `M0,60 ${Array.from({ length: BATIMENTOS }, (_, i) => batimento(
 
 /** Traçado de ECG: desenha uma vez ao carregar e depois um pulso de luz percorre a linha. */
 export function EcgLine({ className }: { className?: string }) {
-  const reduzir = useReducedMotion();
+  const reduzir = usePrefereMenosMovimento();
 
   return (
     <svg
@@ -29,14 +30,16 @@ export function EcgLine({ className }: { className?: string }) {
       aria-hidden
       fill="none"
     >
+      {/* key: com movimento reduzido, remonta a linha já desenhada (sem animação) */}
       <motion.path
+        key={reduzir ? "estatica" : "animada"}
         d={CAMINHO}
         stroke="currentColor"
         strokeOpacity={0.35}
         strokeWidth={2}
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
-        initial={{ pathLength: reduzir ? 1 : 0 }}
+        initial={reduzir ? false : { pathLength: 0 }}
         animate={{ pathLength: 1 }}
         transition={{ duration: 2.4, ease: "easeInOut" }}
       />
