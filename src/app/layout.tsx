@@ -24,7 +24,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${bricolage.variable} ${atkinson.variable} h-full antialiased`}>
-      <body className="min-h-full">
+      {/* suppressHydrationWarning: extensões do navegador (ex.: ColorZilla) adicionam atributos ao body */}
+      <body className="min-h-full" suppressHydrationWarning>
         {children}
         <Toaster position="bottom-right" richColors closeButton />
       </body>
