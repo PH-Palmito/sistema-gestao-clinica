@@ -49,7 +49,7 @@ async function lerErro(resposta: Response): Promise<ApiError> {
 function mensagemPadrao(status: number) {
   if (status === 401) return "Sua sessão expirou. Entre novamente.";
   if (status === 403) return "Seu perfil não tem permissão para esta ação.";
-  if (status >= 500) return "O servidor não respondeu como esperado. Tente de novo em instantes.";
+  if (status >= 500) return "O servidor não respondeu. Verifique se o back-end está rodando e tente de novo.";
   return "Não foi possível concluir a operação.";
 }
 

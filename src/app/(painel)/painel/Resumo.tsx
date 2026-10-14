@@ -69,11 +69,11 @@ export function Resumo() {
     <>
       <PageHeader
         titulo="Painel"
-        descricao={dados ? `Atividade administrativa de ${formatarData(dados.inicio)} a ${formatarData(dados.fim)}.` : "Carregando atividade dos últimos 30 dias."}
+        descricao={dados ? `Atividade administrativa de ${formatarData(dados.inicio)} a ${formatarData(dados.fim)}.` : resumo.error ? "Atividade administrativa dos últimos 30 dias." : "Carregando atividade dos últimos 30 dias."}
       />
 
       {resumo.error ? (
-        <p className="rounded-lg bg-danger-wash px-4 py-3 text-sm text-danger">{resumo.error.message}</p>
+        <p className="mb-6 rounded-lg bg-danger-wash px-4 py-3 text-sm text-danger">{resumo.error.message}</p>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-3">
