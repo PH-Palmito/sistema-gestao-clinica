@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import clinica.sistemaGestao.entitys.Convenio;
 import clinica.sistemaGestao.exception.RecursoNaoEncontradoException;
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
+import clinica.sistemaGestao.security.annotation.PerfilNome;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import clinica.sistemaGestao.convenio.dtos.ConvenioRequest;
@@ -25,7 +26,7 @@ public class ConvenioService {
 	private final ConvenioRepository convenioRepository;
 	private final LogAdministrativoService logService;
 
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	@Transactional
 	public ConvenioResponse cadastrar(ConvenioRequest dto) {
 
@@ -51,19 +52,19 @@ public class ConvenioService {
 	}
 
 	// atendentes também consultam convênios no atendimento ao paciente
-	@ExigirPerfil({ "ADMINISTRADOR", "ATENDENTE" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	public List<ConvenioResponse> listar(Boolean ativo) {
 		List<Convenio> convenios = ativo == null ? convenioRepository.findAll()
 				: convenioRepository.findByStatusConvenio(ativo);
 		return convenios.stream().map(ConvenioResponse::from).toList();
 	}
 
-	@ExigirPerfil({ "ADMINISTRADOR", "ATENDENTE" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	public ConvenioResponse buscarPorId(Long id) {
 		return ConvenioResponse.from(obter(id));
 	}
 
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	@Transactional
 	public ConvenioResponse atualizar(Long id, ConvenioRequest dto) {
 
@@ -86,13 +87,13 @@ public class ConvenioService {
 		return ConvenioResponse.from(convenio);
 	}
 
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	@Transactional
 	public ConvenioResponse inativar(Long id) {
 		return alterarStatus(id, false);
 	}
 
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	@Transactional
 	public ConvenioResponse reativar(Long id) {
 		return alterarStatus(id, true);

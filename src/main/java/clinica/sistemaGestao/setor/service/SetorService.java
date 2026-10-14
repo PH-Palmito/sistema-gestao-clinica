@@ -9,6 +9,7 @@ import clinica.sistemaGestao.entitys.Setor;
 import clinica.sistemaGestao.exception.RecursoNaoEncontradoException;
 import clinica.sistemaGestao.repository.UsuarioRepository;
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
+import clinica.sistemaGestao.security.annotation.PerfilNome;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import clinica.sistemaGestao.clinica.repository.ClinicaRepository;
@@ -29,7 +30,7 @@ public class SetorService {
 	private final UsuarioRepository usuarioRepository;
 	private final LogAdministrativoService logService;
 
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	@Transactional
 	public SetorResponse criar(SetorRequest dto) {
 
@@ -49,18 +50,18 @@ public class SetorService {
 		return SetorResponse.from(setor);
 	}
 
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	public List<SetorResponse> listar(Boolean ativo) {
 		List<Setor> setores = ativo == null ? setorRepository.findAll() : setorRepository.findByStatusSetor(ativo);
 		return setores.stream().map(SetorResponse::from).toList();
 	}
 
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	public SetorResponse buscarPorId(Long id) {
 		return SetorResponse.from(obter(id));
 	}
 
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	@Transactional
 	public SetorResponse atualizar(Long id, SetorRequest dto) {
 
@@ -80,13 +81,13 @@ public class SetorService {
 	}
 
 	// exclusão lógica: usuários e históricos continuam apontando para o setor
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	@Transactional
 	public SetorResponse inativar(Long id) {
 		return alterarStatus(id, false);
 	}
 
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	@Transactional
 	public SetorResponse reativar(Long id) {
 		return alterarStatus(id, true);

@@ -3,10 +3,11 @@ package clinica.sistemaGestao.security.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import clinica.sistemaGestao.dtos.UsuarioDTO;
 import clinica.sistemaGestao.entitys.Usuario;
 import clinica.sistemaGestao.repository.UsuarioRepository;
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
+import clinica.sistemaGestao.security.annotation.PerfilNome;
+import clinica.sistemaGestao.security.dtos.UsuarioDTO;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
@@ -19,7 +20,7 @@ public class UsuarioCadastroService {
 	private final PasswordEncoder passwordEncoder;
 	private final LogAdministrativoService logService;
 
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	@Transactional
 	public Usuario cadastrarUsuario(UsuarioDTO dto, String senha) {
 

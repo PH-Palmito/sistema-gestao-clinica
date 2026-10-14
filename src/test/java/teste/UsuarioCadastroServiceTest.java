@@ -18,11 +18,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import clinica.sistemaGestao.dtos.UsuarioDTO;
 import clinica.sistemaGestao.entitys.Perfil;
 import clinica.sistemaGestao.entitys.Setor;
 import clinica.sistemaGestao.entitys.Usuario;
 import clinica.sistemaGestao.repository.UsuarioRepository;
+import clinica.sistemaGestao.security.dtos.UsuarioDTO;
 import clinica.sistemaGestao.security.service.UsuarioCadastroService;
 import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
 

@@ -26,7 +26,7 @@ public class AutorizacaoAspect {
 		}
 
 		boolean autorizado = Arrays.stream(exigirPerfil.value()).anyMatch(perfil -> authentication.getAuthorities()
-				.stream().anyMatch(authority -> authority.getAuthority().equals("ROLE_" + perfil)));
+				.stream().anyMatch(authority -> authority.getAuthority().equals("ROLE_" + perfil.name())));
 
 		if (!autorizado) {
 			throw new AccessDeniedException("SEM_PERMISSAO");

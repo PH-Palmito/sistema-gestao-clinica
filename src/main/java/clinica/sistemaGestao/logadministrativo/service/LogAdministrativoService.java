@@ -13,6 +13,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
+import clinica.sistemaGestao.security.annotation.PerfilNome;
 import clinica.sistemaGestao.security.service.UsuarioAutenticadoService;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.transaction.Transactional;
@@ -48,7 +49,7 @@ public class LogAdministrativoService {
 		return logRepository.save(log);
 	}
 
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	public Page<LogAdministrativoResponse> buscar(LogFiltro filtro, Pageable pageable) {
 
 		validarPeriodo(filtro.inicio(), filtro.fim());
@@ -56,7 +57,7 @@ public class LogAdministrativoService {
 		return logRepository.findAll(especificacao(filtro), pageable).map(LogAdministrativoResponse::from);
 	}
 
-	@ExigirPerfil({ "ADMINISTRADOR" })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	public RelatorioLogsResumo resumir(LocalDate inicio, LocalDate fim) {
 
 		LocalDate fimPeriodo = fim != null ? fim : LocalDate.now();

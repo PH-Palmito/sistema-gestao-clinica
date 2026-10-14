@@ -1,4 +1,4 @@
-package clinica.sistemaGestao.dtos;
+package clinica.sistemaGestao.security.dtos;
 
 import java.util.Set;
 
