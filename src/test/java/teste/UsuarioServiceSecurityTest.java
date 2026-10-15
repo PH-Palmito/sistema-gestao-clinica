@@ -3,7 +3,6 @@ package teste;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -19,13 +18,13 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import clinica.sistemaGestao.entitys.Usuario;
 import clinica.sistemaGestao.entitys.Perfil;
 import clinica.sistemaGestao.security.UsuarioServiceSecurity;
-import clinica.sistemaGestao.usuario.repository.UsuarioRepository;
+import clinica.sistemaGestao.usuario.service.UsuarioService;
 
 @ExtendWith(MockitoExtension.class)
 public class UsuarioServiceSecurityTest {
 
     @Mock
-    private UsuarioRepository repository;
+    private UsuarioService usuarioService;
 
     @InjectMocks
     private UsuarioServiceSecurity usuarioServiceSecurity;
@@ -43,8 +42,8 @@ public class UsuarioServiceSecurityTest {
         usuario.setCpfUsuario("525625");
         usuario.setPerfis(Set.of(perfil));
 
-        when(repository.findByCpfUsuario("525625"))
-            .thenReturn(Optional.of(usuario));
+        when(usuarioService.buscarViaCPF("525625"))
+            .thenReturn(usuario);
         
      
         UserDetails resultado =
@@ -72,15 +71,15 @@ public class UsuarioServiceSecurityTest {
     @Test
     void deveLancarExcecaoQuandoUsuarioNaoExistir() {
 
-        when(repository.findByCpfUsuario("999999"))
-            .thenReturn(Optional.empty());
+        when(usuarioService.buscarViaCPF("999999"))
+            .thenThrow(new UsernameNotFoundException("USUÁRIO NÃO ENCONTRADO"));
 
         assertThrows(
             UsernameNotFoundException.class,
             () -> usuarioServiceSecurity.loadUserByUsername("999999")
         );
 
-        verify(repository).findByCpfUsuario("999999");
+        verify(usuarioService).buscarViaCPF("999999");
     }
     @Test
     void deveIdentificarUsuarioInativo() {
@@ -92,14 +91,14 @@ public class UsuarioServiceSecurityTest {
         usuario.setStatusUsuario(false);
         usuario.setPerfis(Set.of());
 
-        when(repository.findByCpfUsuario("525625"))
-            .thenReturn(Optional.of(usuario));
+        when(usuarioService.buscarViaCPF("525625"))
+            .thenReturn(usuario);
 
         UserDetails resultado =
             usuarioServiceSecurity.loadUserByUsername("525625");
 
         assertFalse(resultado.isEnabled());
 
-        verify(repository).findByCpfUsuario("525625");
+        verify(usuarioService).buscarViaCPF("525625");
     }
 }
