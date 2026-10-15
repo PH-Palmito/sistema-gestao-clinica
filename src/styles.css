@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+/*
+ * Tokens de cor do sistema.
+ * pine  = verde de jaleco (cor principal)
+ * amber = tampa de frasco (alertas / destaque)
+ * Use sempre as classes geradas (bg-paper, text-ink, border-line, bg-pine...)
+ * em vez de cores fixas, para o modo escuro funcionar sozinho.
+ */
+:root {
+  --paper: #f3f6f5;
+  --surface: #ffffff;
+  --ink: #14302b;
+  --ink-soft: #4f6863;
+  --line: #d5dfdc;
+  --pine: #0f6b5c;
+  --pine-strong: #0b5246;
+  --pine-wash: #e2efeb;
+  --amber: #e8b44a;
+  --amber-ink: #7a5310;
+  --amber-wash: #fbf1dc;
+  --danger: #b4232f;
+  --danger-wash: #fbe9ea;
+  --rail: #12332d;
+  --rail-ink: #cfe3dd;
+  --on-pine: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1d1b;
+    --surface: #152724;
+    --ink: #e4eeeb;
+    --ink-soft: #9ab1ac;
+    --line: #26403b;
+    --pine: #3fb39b;
+    --pine-strong: #62c9b3;
+    --pine-wash: #173a33;
+    --amber: #e8b44a;
+    --amber-ink: #f2cc7c;
+    --amber-wash: #3a2e15;
+    --danger: #f07a83;
+    --danger-wash: #3a1d20;
+    --rail: #0a1513;
+    --rail-ink: #b9d0ca;
+    --on-pine: #0a1513;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-pine: var(--pine);
+  --color-pine-strong: var(--pine-strong);
+  --color-pine-wash: var(--pine-wash);
+  --color-amber: var(--amber);
+  --color-amber-ink: var(--amber-ink);
+  --color-amber-wash: var(--amber-wash);
+  --color-danger: var(--danger);
+  --color-danger-wash: var(--danger-wash);
+  --color-rail: var(--rail);
+  --color-rail-ink: var(--rail-ink);
+  --color-on-pine: var(--on-pine);
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
+}
+
+/* ---------- Botões (use: class="btn btn-primario") ---------- */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primario {
+    @apply bg-pine text-on-pine hover:bg-pine-strong;
+  }
+  .btn-secundario {
+    @apply border border-line bg-surface text-ink hover:border-pine hover:text-pine;
+  }
+  .btn-perigo {
+    @apply bg-danger text-on-pine hover:opacity-90;
+  }
+  .btn-fantasma {
+    @apply text-ink-soft hover:bg-pine-wash hover:text-pine;
+  }
+  .campo {
+    @apply w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-ink transition-colors placeholder:text-ink-soft/60 focus:border-pine focus:ring-2 focus:ring-pine/20 focus:outline-none;
+  }
+}
+
+/* ---------- Animações (usadas com animate.enter / animate.leave do Angular) ---------- */
+@keyframes surgir {
+  from { opacity: 0; }
+}
+@keyframes sumir {
+  to { opacity: 0; }
+}
+@keyframes entrar-direita {
+  from { transform: translateX(100%); }
+}
+@keyframes sair-direita {
+  to { transform: translateX(100%); }
+}
+@keyframes entrar-esquerda {
+  from { transform: translateX(-100%); }
+}
+@keyframes sair-esquerda {
+  to { transform: translateX(-100%); }
+}
+@keyframes tremer {
+  0% { opacity: 0; transform: translateX(-8px); }
+  40% { opacity: 1; transform: translateX(8px); }
+  70% { transform: translateX(-4px); }
+  100% { transform: translateX(0); }
+}
+@keyframes subir-toast {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+@keyframes crescer {
+  from { transform: scaleX(0); }
+}
+
+.anim-surgir { animation: surgir 200ms ease-out; }
+.anim-sumir { animation: sumir 180ms ease-in forwards; }
+.anim-entrar-direita { animation: entrar-direita 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.anim-sair-direita { animation: sair-direita 240ms ease-in forwards; }
+.anim-entrar-esquerda { animation: entrar-esquerda 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.anim-sair-esquerda { animation: sair-esquerda 240ms ease-in forwards; }
+.anim-tremer { animation: tremer 350ms ease-out; }
+.anim-toast { animation: subir-toast 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.anim-crescer { transform-origin: left; animation: crescer 800ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

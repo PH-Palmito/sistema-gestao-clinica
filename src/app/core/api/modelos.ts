@@ -1,0 +1,119 @@
+// Tipos espelhando os DTOs do back-end (pacotes */dtos no repositório BACK).
+// Datas LocalDate chegam como "yyyy-MM-dd" e LocalDateTime como ISO sem fuso.
+
+export type PerfilNome = "ADMINISTRADOR" | "COLABORADOR" | "ATENDENTE";
+
+// ---------- Auth ----------
+export type LoginRequest = { cpf: string; senha: string };
+export type LoginResponse = { token: string };
+
+// ---------- Clínica (/api/admin/clinicas) ----------
+export type ClinicaRequest = {
+  razaoSocial: string;
+  cnpj: string; // 14 dígitos, sem máscara
+  ruaClinica: string;
+  bairroClinica: string;
+  cidadeClinica: string;
+  estadoClinica: string; // sigla UF
+  paisClinica: string;
+  cepClinica: string; // 8 dígitos, sem máscara
+  emailClinica: string | null;
+  telefoneClinica: string | null;
+  nomeResponsavelLegalClinica: string;
+  atividadePrincipalClinica: string | null;
+  missaoClinica: string | null;
+  numeroAlvaraFuncionamentoClinica: string | null;
+  numeroAlvaraSanitario: string | null;
+  registroCrmClinica: string | null;
+  diretorTecnicoClinica: string | null;
+  crmDiretorTecnicoClinica: string | null;
+};
+
+export type ClinicaResponse = { [K in keyof ClinicaRequest]: ClinicaRequest[K] | null } & {
+  idClinica: number;
+  razaoSocial: string;
+  cnpj: string;
+  dataCadastroClinica: string;
+  statusClinica: boolean;
+};
+
+// ---------- Setor (/api/admin/setores) ----------
+export type SetorRequest = {
+  nomeSetor: string;
+  emailSetor: string | null;
+  telefoneSetor: string | null;
+  idClinica: number;
+  idUsuarioResponsavel: number | null;
+};
+
+export type SetorResponse = {
+  idSetor: number;
+  nomeSetor: string;
+  emailSetor: string | null;
+  telefoneSetor: string | null;
+  dataCadastroSetor: string;
+  statusSetor: boolean;
+  idClinica: number;
+  razaoSocialClinica: string;
+  idUsuarioResponsavel: number | null;
+  nomeUsuarioResponsavel: string | null;
+};
+
+// ---------- Convênio (/api/admin/convenios) ----------
+export type ConvenioRequest = {
+  razaoSocialConvenio: string;
+  nomeFantasiaConvenio: string | null;
+  registroAnsConvenio: string; // 6 dígitos
+  cnpjConvenio: string;
+  inscricaoMunicipalConvenio: string | null;
+  codigoPrestadoraConvenio: string | null;
+  emailConvenio: string | null;
+  telefoneConvenio: string | null;
+};
+
+export type ConvenioResponse = ConvenioRequest & {
+  idConvenio: number;
+  dataCadastroConvenio: string;
+  statusConvenio: boolean;
+};
+
+// ---------- Log administrativo (/api/admin/logs) ----------
+export type AcaoAdministrativa = "CRIACAO" | "ATUALIZACAO" | "INATIVACAO" | "REATIVACAO";
+
+export type LogAdministrativoResponse = {
+  idLog: number;
+  dataHoraLog: string;
+  acaoLog: AcaoAdministrativa;
+  entidadeLog: string;
+  idEntidadeLog: number;
+  descricaoLog: string;
+  idUsuarioExecutante: number;
+  nomeUsuarioExecutante: string;
+  cpfUsuarioExecutante: string;
+};
+
+export type LogFiltro = {
+  inicio?: string; // yyyy-MM-dd
+  fim?: string;
+  acao?: AcaoAdministrativa;
+  entidade?: string;
+  idEntidade?: number;
+  cpfUsuario?: string;
+  page?: number;
+  size?: number;
+};
+
+export type RelatorioLogsResumo = {
+  inicio: string;
+  fim: string;
+  totalAcoes: number;
+  porAcao: Record<string, number>;
+  porEntidade: Record<string, number>;
+  porUsuario: Record<string, number>;
+};
+
+// Formato do PagedModel do Spring (resposta paginada).
+export type Pagina<T> = {
+  content: T[];
+  page: { size: number; number: number; totalElements: number; totalPages: number };
+};

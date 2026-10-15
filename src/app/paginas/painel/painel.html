@@ -1,0 +1,53 @@
+@if (erroResumo()?.status === 403) {
+  <div class="flex max-w-lg items-start gap-4 rounded-2xl bg-amber-wash p-6 text-amber-ink">
+    <app-icone nome="shield-alert" class="size-6" />
+    <div>
+      <p class="font-bold">Este painel é exclusivo para administradores.</p>
+      <p class="mt-1 text-sm">Peça a um administrador para revisar o seu perfil de acesso.</p>
+    </div>
+  </div>
+} @else {
+  <app-cabecalho-pagina titulo="Painel" [descricao]="descricao()" />
+
+  @if (erroResumo(); as erro) {
+    <p class="mb-6 rounded-lg bg-danger-wash px-4 py-3 text-sm text-danger">{{ erro.mensagem }}</p>
+  }
+
+  <div class="grid gap-6 lg:grid-cols-3">
+    <section class="rounded-2xl bg-rail p-8 text-rail-ink lg:col-span-2">
+      <p class="text-lg">Alterações registradas no período</p>
+      <p class="mt-2 font-display text-8xl leading-none font-semibold tracking-tight text-white tabular-nums">
+        {{ resumo.hasValue() ? resumo.value().totalAcoes : '–' }}
+      </p>
+      <p class="mt-6 max-w-md text-sm text-rail-ink/80">
+        Cada cadastro, edição, inativação ou reativação fica guardado com data, hora e CPF de quem fez.
+        <a routerLink="/logs" class="font-bold text-amber underline-offset-4 hover:underline">Ver histórico completo</a>
+      </p>
+    </section>
+
+    <section class="rounded-2xl border border-line bg-surface p-8">
+      <h2 class="font-display text-xl font-semibold">Clínicas</h2>
+      <dl class="mt-4 grid grid-cols-2 gap-4">
+        <div>
+          <dt class="text-sm text-ink-soft">Ativas</dt>
+          <dd class="font-display text-4xl font-semibold text-pine tabular-nums">{{ contagem()?.ativas ?? '–' }}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-ink-soft">Inativas</dt>
+          <dd class="font-display text-4xl font-semibold text-amber-ink tabular-nums">{{ contagem()?.inativas ?? '–' }}</dd>
+        </div>
+      </dl>
+      <a routerLink="/clinicas" class="mt-6 inline-block text-sm font-bold text-pine underline-offset-4 hover:underline">
+        Gerenciar clínicas
+      </a>
+    </section>
+  </div>
+
+  @if (resumo.hasValue()) {
+    <div class="mt-10 grid gap-10 rounded-2xl border border-line bg-surface p-8 md:grid-cols-3">
+      <app-barras titulo="Por área" [dados]="resumo.value().porEntidade" [rotulos]="rotuloEntidade" />
+      <app-barras titulo="Por tipo de ação" [dados]="resumo.value().porAcao" [rotulos]="rotuloAcao" />
+      <app-barras titulo="Quem mais alterou" [dados]="resumo.value().porUsuario" [formatarChave]="formatarCpf" />
+    </div>
+  }
+}
