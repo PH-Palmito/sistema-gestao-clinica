@@ -18,6 +18,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import clinica.sistemaGestao.entitys.Usuario;
 import clinica.sistemaGestao.security.service.UsuarioAutenticadoService;
@@ -46,15 +49,24 @@ public class LogAdministrativoServiceTest {
 		Usuario admin = new Usuario();
 		admin.setCpfUsuario("526526");
 
-		when(usuarioAutenticadoService.obterUsuario()).thenReturn(admin);
-		when(logRepository.save(any(LogAdministrativo.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		// registrar() lê o CPF do operador direto do contexto de segurança
+		SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken
+				.authenticated("526526", null, List.of(new SimpleGrantedAuthority("ROLE_ADMINISTRADOR"))));
 
-		LogAdministrativo log = logService.registrar(AcaoAdministrativa.CRIACAO, "SETOR", 1L, "Setor criado");
+		try {
+			when(usuarioAutenticadoService.obterUsuario()).thenReturn(admin);
+			when(logRepository.save(any(LogAdministrativo.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-		assertSame(admin, log.getUsuarioExecutante());
-		assertEquals(AcaoAdministrativa.CRIACAO, log.getAcaoLog());
-		assertEquals("SETOR", log.getEntidadeLog());
-		assertNotNull(log.getDataHoraLog());
+			LogAdministrativo log = logService.registrar(AcaoAdministrativa.CRIACAO, "SETOR", 1L, "Setor criado");
+
+			assertSame(admin, log.getUsuarioExecutante());
+			assertEquals(AcaoAdministrativa.CRIACAO, log.getAcaoLog());
+			assertEquals("SETOR", log.getEntidadeLog());
+			assertEquals("Setor criado | REALIZADA PELO CPF: 526526", log.getDescricaoLog());
+			assertNotNull(log.getDataHoraLog());
+		} finally {
+			SecurityContextHolder.clearContext();
+		}
 	}
 
 	@Test
