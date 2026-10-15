@@ -41,13 +41,12 @@ public class LogAdministrativoService {
 	// chamado pelos outros services, dentro da mesma transação da ação registrada
 	@Transactional
 	public LogAdministrativo registrar(AcaoAdministrativa acao, String entidade, Long idEntidade, String descricao) {
-		String cpf = obterCpfAutenticado();
 		LogAdministrativo log = new LogAdministrativo();
 		log.setDataHoraLog(LocalDateTime.now());
 		log.setAcaoLog(acao);
 		log.setEntidadeLog(entidade);
 		log.setIdEntidadeLog(idEntidade);
-		log.setDescricaoLog(descricao + " | REALIZADA PELO CPF: " + cpf);
+		log.setDescricaoLog(descricao);
 		log.setUsuarioExecutante(usuarioAutenticadoService.obterUsuario());
 
 		return logRepository.save(log);
@@ -119,16 +118,5 @@ public class LogAdministrativoService {
 		return resultado;
 	}
 
-	private String obterCpfAutenticado() {
-
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-		if (authentication == null || !authentication.isAuthenticated()
-				|| authentication instanceof AnonymousAuthenticationToken) {
-
-			throw new AccessDeniedException("USUÁRIO NÃO AUTENTICADO");
-		}
-
-		return authentication.getName();
-	}
+	
 }
