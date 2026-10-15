@@ -1,0 +1,47 @@
+import { Routes } from '@angular/router';
+import { autenticadoGuard, convidadoGuard } from './core/auth/auth.guards';
+
+// Cada página é carregada sob demanda (lazy loading) com loadComponent.
+export const routes: Routes = [
+  {
+    path: 'login',
+    title: 'Entrar | Gestão Clínica',
+    canActivate: [convidadoGuard],
+    loadComponent: () => import('./paginas/login/login').then((m) => m.Login),
+  },
+  {
+    // Telas internas: exigem login e usam o menu lateral (Shell).
+    path: '',
+    canActivate: [autenticadoGuard],
+    loadComponent: () => import('./layout/shell').then((m) => m.Shell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'painel' },
+      {
+        path: 'painel',
+        title: 'Painel | Gestão Clínica',
+        loadComponent: () => import('./paginas/painel/painel').then((m) => m.Painel),
+      },
+      {
+        path: 'clinicas',
+        title: 'Clínicas | Gestão Clínica',
+        loadComponent: () => import('./paginas/clinicas/clinicas').then((m) => m.Clinicas),
+      },
+      {
+        path: 'setores',
+        title: 'Setores | Gestão Clínica',
+        loadComponent: () => import('./paginas/setores/setores').then((m) => m.Setores),
+      },
+      {
+        path: 'convenios',
+        title: 'Convênios | Gestão Clínica',
+        loadComponent: () => import('./paginas/convenios/convenios').then((m) => m.Convenios),
+      },
+      {
+        path: 'logs',
+        title: 'Histórico | Gestão Clínica',
+        loadComponent: () => import('./paginas/logs/logs').then((m) => m.Logs),
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];

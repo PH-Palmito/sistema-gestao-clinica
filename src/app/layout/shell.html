@@ -1,0 +1,77 @@
+<ng-template #marca>
+  <a routerLink="/painel" class="flex items-center gap-2 font-display text-lg font-semibold text-white">
+    <app-icone nome="heart-pulse" class="size-6 text-amber" />
+    Gestão Clínica
+  </a>
+</ng-template>
+
+<ng-template #navegacao>
+  <nav aria-label="Principal" class="space-y-1">
+    @for (item of menu; track item.rota) {
+      <a
+        [routerLink]="item.rota"
+        routerLinkActive="ativo"
+        ariaCurrentWhenActive="page"
+        (click)="menuAberto.set(false)"
+        class="item-menu flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] text-rail-ink/80 transition-colors hover:bg-white/5 hover:text-white"
+      >
+        <app-icone [nome]="item.icone" class="size-5" />
+        {{ item.rotulo }}
+      </a>
+    }
+  </nav>
+</ng-template>
+
+<ng-template #usuario>
+  @if (dados()) {
+    <div class="border-t border-white/10 pt-4">
+      <p class="text-sm font-bold text-white">{{ cpf() }}</p>
+      <p class="text-xs text-rail-ink/70">{{ perfis() }}</p>
+      <button type="button" (click)="sair()" class="mt-3 flex items-center gap-2 text-sm text-rail-ink/80 hover:text-white">
+        <app-icone nome="log-out" class="size-4" />
+        Sair
+      </button>
+    </div>
+  }
+</ng-template>
+
+<div class="min-h-screen lg:grid lg:grid-cols-[256px_1fr]">
+  <!-- Menu lateral (desktop) -->
+  <aside class="sticky top-0 hidden h-screen flex-col justify-between bg-rail px-4 py-6 lg:flex">
+    <div class="space-y-8">
+      <div class="px-3"><ng-container [ngTemplateOutlet]="marca" /></div>
+      <ng-container [ngTemplateOutlet]="navegacao" />
+    </div>
+    <div class="px-3"><ng-container [ngTemplateOutlet]="usuario" /></div>
+  </aside>
+
+  <!-- Barra superior + gaveta (mobile) -->
+  <header class="sticky top-0 z-40 flex items-center justify-between bg-rail px-4 py-3 lg:hidden">
+    <ng-container [ngTemplateOutlet]="marca" />
+    <button type="button" (click)="menuAberto.set(true)" class="rounded-lg p-2 text-white" aria-label="Abrir menu">
+      <app-icone nome="menu" class="size-6" />
+    </button>
+  </header>
+
+  @if (menuAberto()) {
+    <div class="menu-mobile fixed inset-0 z-50 lg:hidden" animate.leave="menu-sair">
+      <div class="menu-fundo absolute inset-0 bg-black/40" animate.enter="anim-surgir" (click)="menuAberto.set(false)"></div>
+      <aside class="menu-painel relative flex h-full w-72 flex-col justify-between bg-rail px-4 py-6" animate.enter="anim-entrar-esquerda">
+        <div class="space-y-8">
+          <div class="flex items-center justify-between px-3">
+            <ng-container [ngTemplateOutlet]="marca" />
+            <button type="button" (click)="menuAberto.set(false)" class="text-white" aria-label="Fechar menu">
+              <app-icone nome="x" class="size-5" />
+            </button>
+          </div>
+          <ng-container [ngTemplateOutlet]="navegacao" />
+        </div>
+        <div class="px-3"><ng-container [ngTemplateOutlet]="usuario" /></div>
+      </aside>
+    </div>
+  }
+
+  <main class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 lg:py-12">
+    <router-outlet />
+  </main>
+</div>
