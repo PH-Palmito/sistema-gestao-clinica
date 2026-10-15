@@ -1,60 +1,66 @@
 # Gestão Clínica — Front-end
 
-Painel administrativo do sistema de gestão clínica. O back-end (Spring Boot) fica em
+Painel administrativo do sistema de gestão clínica, feito em **Angular**. O back-end (Spring Boot) fica em
 [TEDUND1BESNOTT1GR4_BACK](https://github.com/DanielTambon/TEDUND1BESNOTT1GR4_BACK).
 
 ## Tecnologias
 
 | O quê | Para quê |
 | --- | --- |
-| [Next.js 16](https://nextjs.org) (App Router) + React 19 + TypeScript | Framework, rotas e tipagem |
-| Tailwind CSS 4 | Estilos (tokens de cor em `src/app/globals.css`) |
-| Motion (`motion/react`) | Animações |
-| SWR | Busca de dados com cache e revalidação |
-| React Hook Form + Zod | Formulários e validação (mesmas regras do back) |
-| Sonner | Notificações (toasts) |
-| Lucide | Ícones |
+| [Angular 22](https://angular.dev) + TypeScript | Framework (componentes standalone, signals, sem zone.js) |
+| Angular Router | Rotas com lazy loading e guards de autenticação |
+| HttpClient + `httpResource` | Chamadas ao back com interceptor que envia o JWT |
+| Signal Forms (`@angular/forms/signals`) | Formulários e validação (mesmas regras do back) |
+| Tailwind CSS 4 | Estilos (tokens de cor em `src/styles.css`) |
+| `animate.enter` / `animate.leave` | Animações nativas do Angular com CSS |
+| Ícones Lucide | Desenhos SVG em `src/app/shared/icones.ts` |
 
 ## Como rodar
 
-1. Suba o back-end (porta padrão `8080`).
+Pré-requisito: **Node.js 22.22+ ou 24.15+** (`node -v` para conferir).
+
+1. Suba o back-end na porta `8080` (no repositório do back).
 2. No front:
 
 ```bash
 npm install
-cp .env.example .env.local   # ajuste BACKEND_URL se o back não estiver em localhost:8080
-npm run dev
+npm start
 ```
 
-3. Acesse http://localhost:3000 e entre com CPF e senha de um usuário cadastrado no banco.
+3. Acesse **http://localhost:4200** e entre com CPF e senha de um usuário cadastrado no banco.
+
+Para gerar a versão de produção: `npm run build` (sai em `dist/`).
 
 ## Como o front fala com o back
 
-- Toda chamada a `/api/...` é repassada ao back pelo `rewrites` do `next.config.ts`.
-  O back não tem CORS configurado, então o navegador só conversa com o próprio Next.
+- Em desenvolvimento, toda chamada a `/api/...` é repassada ao back pelo `proxy.conf.json`
+  (porta 8080). Assim não há problema de CORS. Se o back estiver em outra porta, altere o `target` lá.
 - Login: `POST /api/auth/login` com `{ cpf, senha }` devolve `{ token }` (JWT).
-  O token fica num cookie e vai no header `Authorization: Bearer ...` em todas as chamadas (`src/lib/api.ts`).
+  O token fica no `localStorage` e vai no header `Authorization: Bearer ...` em todas as chamadas
+  (`src/app/core/auth/auth.interceptor.ts`).
 - O token **expira em 15 minutos** e não há refresh: o front avisa 1 minuto antes e manda para o login ao vencer.
-- `src/proxy.ts` redireciona para `/login` quem não tem token válido.
+- `src/app/core/auth/auth.guards.ts` redireciona para `/login` quem não tem token válido.
 - Rotas `/api/admin/**` exigem o perfil `ADMINISTRADOR`. Erros chegam como `{ status, mensagem, campos }`.
 
 ## Estrutura
 
 ```
-src/
-  app/
-    login/                 tela de login
-    (painel)/              telas com menu lateral (exigem login)
-      painel/              resumo de atividades (GET /api/admin/logs/resumo)
-      clinicas/            CRUD completo — USE COMO MODELO
-      setores/             a fazer
-      convenios/           a fazer
-      logs/                a fazer
-  components/ui/           Button, Field, Modal, StatusBadge, PageHeader, EmptyState
-  components/layout/       AppShell (menu lateral e sessão)
-  lib/                     api.ts (cliente HTTP), auth.ts (token), format.ts (máscaras)
-  services/                funções de chamada ao back por módulo
-  types/api.ts             tipos de todos os DTOs do back (já inclui setor, convênio e logs)
+src/app/
+  core/
+    api/modelos.ts     tipos de todos os DTOs do back (já inclui setor, convênio e logs)
+    api/erros.ts       converte erros HTTP em { status, mensagem, campos }
+    auth/              sessão (JWT), guards e interceptor
+    formatacao.ts      máscaras de CPF, CNPJ, CEP e datas
+    toast.ts           notificações (Toaster)
+  shared/              componentes reutilizáveis: campo, gaveta, ícone, toasts, ECG, cabeçalho...
+  layout/shell.*       menu lateral e controle da sessão
+  paginas/
+    login/             tela de login
+    painel/            resumo de atividades (GET /api/admin/logs/resumo)
+    clinicas/          CRUD completo — USE COMO MODELO
+    setores/           a fazer
+    convenios/         a fazer
+    logs/              a fazer
 ```
 
 ## Divisão de tarefas
@@ -62,17 +68,16 @@ src/
 **Feito nesta branch (estrutura inicial):** configuração do projeto, tema claro/escuro, integração com o back,
 login com JWT, proteção de rotas, layout com menu, painel de resumo e o módulo de Clínicas completo.
 
-**Para o colega:**
+**Para Rafael:**
 
-1. **Setores** (`src/app/(painel)/setores`): lista + formulário + inativar/reativar, copiando o padrão de Clínicas.
+1. **Setores** (`src/app/paginas/setores`): lista + formulário + inativar/reativar, copiando o padrão de Clínicas
+   (`clinicas.ts`, `form-clinica.ts`, `clinica-form.ts`, `clinicas-api.ts`).
    O formulário precisa de um select de clínicas ativas (`GET /api/admin/clinicas?ativo=true`).
-   Criar `src/services/setores.ts`.
-2. **Convênios** (`src/app/(painel)/convenios`): mesmo padrão. Regras: registro ANS com 6 dígitos, CNPJ obrigatório.
-   Criar `src/services/convenios.ts`.
-3. **Histórico** (`src/app/(painel)/logs`): tabela paginada de `GET /api/admin/logs` com filtros
+2. **Convênios** (`src/app/paginas/convenios`): mesmo padrão. Regras: registro ANS com 6 dígitos, CNPJ obrigatório.
+3. **Histórico** (`src/app/paginas/logs`): tabela paginada de `GET /api/admin/logs` com filtros
    de período, ação, entidade e CPF (tipos `LogFiltro` e `Pagina<LogAdministrativoResponse>` já existem).
 4. **Melhorias**: preencher endereço pelo CEP (ViaCEP) no formulário de clínica, máscaras de CNPJ/telefone
-   e testes (Vitest + Testing Library).
+   e testes (`npm test`, já configurado com Vitest).
 
 ## Fluxo de Git
 
