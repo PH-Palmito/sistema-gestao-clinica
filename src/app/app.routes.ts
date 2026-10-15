@@ -4,6 +4,12 @@ import { autenticadoGuard, convidadoGuard } from './core/auth/auth.guards';
 // Cada página é carregada sob demanda (lazy loading) com loadComponent.
 export const routes: Routes = [
   {
+    // Prévia local sem back-end; a tela real de Setores abaixo continua protegida.
+    path: 'preview/setores',
+    title: 'Prévia de Setores | Gestão Clínica',
+    loadComponent: () => import('./paginas/setores/preview-setores').then((m) => m.PreviewSetores),
+  },
+  {
     path: 'login',
     title: 'Entrar | Gestão Clínica',
     canActivate: [convidadoGuard],

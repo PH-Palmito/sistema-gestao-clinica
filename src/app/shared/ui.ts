@@ -29,12 +29,14 @@ export class CabecalhoPagina {
       [class]="ativo() ? 'bg-pine-wash text-pine' : 'bg-amber-wash text-amber-ink'"
     >
       <span class="size-1.5 rounded-full" [class]="ativo() ? 'bg-pine' : 'bg-amber'"></span>
-      {{ ativo() ? 'Ativa' : 'Inativa' }}
+      {{ ativo() ? rotuloAtivo() : rotuloInativo() }}
     </span>
   `,
 })
 export class StatusBadge {
   readonly ativo = input.required<boolean | null>();
+  readonly rotuloAtivo = input('Ativa');
+  readonly rotuloInativo = input('Inativa');
 }
 
 /** Lista vazia: explica o que fazer e oferece a ação (projetada). */

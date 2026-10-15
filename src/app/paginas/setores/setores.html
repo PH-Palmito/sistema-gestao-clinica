@@ -1,0 +1,139 @@
+<app-cabecalho-pagina titulo="Setores" descricao="Áreas da clínica, com contato e vínculo organizacional.">
+  <button type="button" class="btn btn-primario" (click)="abrirForm(null)">
+    <app-icone nome="plus" class="size-4" />
+    Novo setor
+  </button>
+</app-cabecalho-pagina>
+
+<div class="mb-6 flex flex-wrap items-center gap-3">
+  <label class="relative min-w-64 flex-1">
+    <span class="sr-only">Buscar setor</span>
+    <app-icone nome="search" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft" />
+    <input
+      class="campo pl-9"
+      placeholder="Buscar por setor ou clínica"
+      [value]="busca()"
+      (input)="busca.set($any($event.target).value)"
+    />
+  </label>
+  <div role="group" aria-label="Filtrar por status" class="flex rounded-lg border border-line bg-surface p-1">
+    @for (f of filtros; track f.valor) {
+      <button
+        type="button"
+        class="rounded-md px-3 py-1.5 text-sm transition-colors"
+        [class]="filtro() === f.valor ? 'bg-pine font-bold text-on-pine' : 'text-ink-soft hover:text-ink'"
+        [attr.aria-pressed]="filtro() === f.valor"
+        (click)="filtro.set(f.valor)"
+      >
+        {{ f.rotulo }}
+      </button>
+    }
+  </div>
+</div>
+
+@if (erro(); as mensagem) {
+  <p class="rounded-lg bg-danger-wash px-4 py-3 text-sm text-danger">{{ mensagem }}</p>
+} @else if (lista.isLoading() && !lista.hasValue()) {
+  <div class="space-y-2" aria-label="Carregando setores">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="h-16 animate-pulse rounded-xl bg-pine-wash/60"></div>
+    }
+  </div>
+} @else if (setores().length === 0) {
+  @if (busca().trim()) {
+    <app-estado-vazio titulo="Nenhum setor encontrado" [texto]="'Nada corresponde a &quot;' + busca() + '&quot;. Tente outro nome ou clínica.'" />
+  } @else {
+    <app-estado-vazio titulo="Nenhum setor por aqui" texto="Cadastre o primeiro setor vinculado a uma clínica.">
+      <button type="button" class="btn btn-primario" (click)="abrirForm(null)">Cadastrar setor</button>
+    </app-estado-vazio>
+  }
+} @else {
+  <div class="overflow-x-auto rounded-2xl border border-line bg-surface">
+    <table class="w-full min-w-[700px] text-left text-sm">
+      <thead class="border-b border-line text-ink-soft">
+        <tr>
+          <th class="px-5 py-3 font-normal">Setor</th>
+          <th class="hidden px-5 py-3 font-normal md:table-cell">Clínica</th>
+          <th class="hidden px-5 py-3 font-normal lg:table-cell">Contato</th>
+          <th class="hidden px-5 py-3 font-normal xl:table-cell">Cadastro</th>
+          <th class="px-5 py-3 font-normal">Status</th>
+          <th class="px-5 py-3 font-normal"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (setor of setores(); track setor.idSetor) {
+          <tr class="border-b border-line last:border-b-0" animate.enter="anim-surgir">
+            <td class="px-5 py-4">
+              <p class="font-bold">{{ setor.nomeSetor }}</p>
+              @if (setor.nomeUsuarioResponsavel) {
+                <p class="text-ink-soft">Responsável: {{ setor.nomeUsuarioResponsavel }}</p>
+              }
+            </td>
+            <td class="hidden px-5 py-4 md:table-cell">{{ setor.razaoSocialClinica }}</td>
+            <td class="hidden px-5 py-4 lg:table-cell">{{ setor.emailSetor || setor.telefoneSetor || 'Não informado' }}</td>
+            <td class="hidden px-5 py-4 xl:table-cell">{{ formatarData(setor.dataCadastroSetor) }}</td>
+            <td class="px-5 py-4"><app-status [ativo]="setor.statusSetor" rotuloAtivo="Ativo" rotuloInativo="Inativo" /></td>
+            <td class="px-5 py-4">
+              <div class="flex justify-end gap-1">
+                <button type="button" class="btn btn-fantasma px-2.5" [attr.aria-label]="'Editar ' + setor.nomeSetor" (click)="abrirForm(setor)">
+                  <app-icone nome="pencil" class="size-4" />
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-fantasma px-2.5"
+                  [attr.aria-label]="(setor.statusSetor ? 'Inativar ' : 'Reativar ') + setor.nomeSetor"
+                  (click)="pedirConfirmacao(setor)"
+                >
+                  <app-icone [nome]="setor.statusSetor ? 'power' : 'rotate-ccw'" class="size-4" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<app-gaveta
+  [aberto]="formAberto()"
+  [titulo]="emEdicao() ? 'Editar setor' : 'Novo setor'"
+  [descricao]="emEdicao()?.nomeSetor ?? 'Os campos obrigatórios estão indicados.'"
+  (fechar)="formAberto.set(false)"
+>
+  @for (v of [versao()]; track v) {
+    <app-form-setor [setor]="emEdicao()" (salvo)="aoSalvar()" (cancelado)="formAberto.set(false)" />
+  }
+</app-gaveta>
+
+<app-gaveta
+  largura="sm"
+  [aberto]="confirmacaoAberta()"
+  [titulo]="confirmando()?.statusSetor ? 'Inativar setor?' : 'Reativar setor?'"
+  (fechar)="confirmacaoAberta.set(false)"
+>
+  @if (confirmando(); as setor) {
+    <p class="text-ink-soft">
+      @if (setor.statusSetor) {
+        {{ setor.nomeSetor }} deixará de aparecer como ativo. Seus dados continuam guardados e podem ser reativados depois.
+      } @else {
+        {{ setor.nomeSetor }} voltará a ficar disponível no sistema.
+      }
+    </p>
+    <div class="mt-8 flex justify-end gap-2">
+      <button type="button" class="btn btn-secundario" (click)="confirmacaoAberta.set(false)">Cancelar</button>
+      <button
+        type="button"
+        class="btn"
+        [class]="setor.statusSetor ? 'btn-perigo' : 'btn-primario'"
+        [disabled]="alterandoStatus()"
+        (click)="confirmarStatus()"
+      >
+        @if (alterandoStatus()) {
+          <app-icone nome="loader-circle" class="size-4 animate-spin" />
+        }
+        {{ setor.statusSetor ? 'Inativar setor' : 'Reativar setor' }}
+      </button>
+    </div>
+  }
+</app-gaveta>
