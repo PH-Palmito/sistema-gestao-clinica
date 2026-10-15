@@ -1,0 +1,91 @@
+<app-cabecalho-pagina titulo="Convênios" descricao="Operadoras de saúde aceitas pela clínica.">
+  <button type="button" class="btn btn-primario" (click)="abrirForm(null)">
+    <app-icone nome="plus" class="size-4" /> Novo convênio
+  </button>
+</app-cabecalho-pagina>
+
+<div class="mb-6 flex flex-wrap items-center gap-3">
+  <label class="relative min-w-64 flex-1">
+    <span class="sr-only">Buscar convênio</span>
+    <app-icone nome="search" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft" />
+    <input class="campo pl-9" placeholder="Buscar por nome, CNPJ ou ANS" [value]="busca()" (input)="busca.set($any($event.target).value)" />
+  </label>
+  <div role="group" aria-label="Filtrar por status" class="flex rounded-lg border border-line bg-surface p-1">
+    @for (f of filtros; track f.valor) {
+      <button type="button" class="rounded-md px-3 py-1.5 text-sm transition-colors" [class]="filtro() === f.valor ? 'bg-pine font-bold text-on-pine' : 'text-ink-soft hover:text-ink'" [attr.aria-pressed]="filtro() === f.valor" (click)="filtro.set(f.valor)">
+        {{ f.rotulo }}
+      </button>
+    }
+  </div>
+</div>
+
+@if (erro(); as mensagem) {
+  <p class="rounded-lg bg-danger-wash px-4 py-3 text-sm text-danger">{{ mensagem }}</p>
+} @else if (lista.isLoading() && !lista.hasValue()) {
+  <div class="space-y-2" aria-label="Carregando convênios">
+    @for (i of [1, 2, 3, 4]; track i) { <div class="h-16 animate-pulse rounded-xl bg-pine-wash/60"></div> }
+  </div>
+} @else if (convenios().length === 0) {
+  @if (busca().trim()) {
+    <app-estado-vazio titulo="Nenhum convênio encontrado" [texto]="'Nada corresponde a &quot;' + busca() + '&quot;. Tente outro termo.'" />
+  } @else {
+    <app-estado-vazio titulo="Nenhum convênio por aqui" texto="Cadastre a primeira operadora de saúde aceita pela clínica.">
+      <button type="button" class="btn btn-primario" (click)="abrirForm(null)">Cadastrar convênio</button>
+    </app-estado-vazio>
+  }
+} @else {
+  <div class="overflow-x-auto rounded-2xl border border-line bg-surface">
+    <table class="w-full min-w-[760px] text-left text-sm">
+      <thead class="border-b border-line text-ink-soft"><tr>
+        <th class="px-5 py-3 font-normal">Convênio</th>
+        <th class="hidden px-5 py-3 font-normal md:table-cell">Registro ANS</th>
+        <th class="hidden px-5 py-3 font-normal lg:table-cell">CNPJ</th>
+        <th class="hidden px-5 py-3 font-normal xl:table-cell">Contato</th>
+        <th class="hidden px-5 py-3 font-normal 2xl:table-cell">Cadastro</th>
+        <th class="px-5 py-3 font-normal">Status</th>
+        <th class="px-5 py-3 font-normal"><span class="sr-only">Ações</span></th>
+      </tr></thead>
+      <tbody>
+        @for (convenio of convenios(); track convenio.idConvenio) {
+          <tr class="border-b border-line last:border-b-0" animate.enter="anim-surgir">
+            <td class="px-5 py-4">
+              <p class="font-bold">{{ convenio.nomeFantasiaConvenio || convenio.razaoSocialConvenio }}</p>
+              @if (convenio.nomeFantasiaConvenio) { <p class="text-ink-soft">{{ convenio.razaoSocialConvenio }}</p> }
+            </td>
+            <td class="hidden px-5 py-4 md:table-cell">{{ convenio.registroAnsConvenio }}</td>
+            <td class="hidden px-5 py-4 lg:table-cell">{{ formatarCnpj(convenio.cnpjConvenio) }}</td>
+            <td class="hidden px-5 py-4 xl:table-cell">{{ convenio.emailConvenio || convenio.telefoneConvenio || 'Não informado' }}</td>
+            <td class="hidden px-5 py-4 2xl:table-cell">{{ formatarData(convenio.dataCadastroConvenio) }}</td>
+            <td class="px-5 py-4"><app-status [ativo]="convenio.statusConvenio" /></td>
+            <td class="px-5 py-4"><div class="flex justify-end gap-1">
+              <button type="button" class="btn btn-fantasma px-2.5" [attr.aria-label]="'Editar ' + convenio.razaoSocialConvenio" (click)="abrirForm(convenio)"><app-icone nome="pencil" class="size-4" /></button>
+              <button type="button" class="btn btn-fantasma px-2.5" [attr.aria-label]="(convenio.statusConvenio ? 'Inativar ' : 'Reativar ') + convenio.razaoSocialConvenio" (click)="pedirConfirmacao(convenio)">
+                <app-icone [nome]="convenio.statusConvenio ? 'power' : 'rotate-ccw'" class="size-4" />
+              </button>
+            </div></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<app-gaveta [aberto]="formAberto()" [titulo]="emEdicao() ? 'Editar convênio' : 'Novo convênio'" [descricao]="emEdicao()?.razaoSocialConvenio ?? 'Os campos obrigatórios estão indicados.'" (fechar)="formAberto.set(false)">
+  @for (v of [versao()]; track v) { <app-form-convenio [convenio]="emEdicao()" (salvo)="aoSalvar()" (cancelado)="formAberto.set(false)" /> }
+</app-gaveta>
+
+<app-gaveta largura="sm" [aberto]="confirmacaoAberta()" [titulo]="confirmando()?.statusConvenio ? 'Inativar convênio?' : 'Reativar convênio?'" (fechar)="confirmacaoAberta.set(false)">
+  @if (confirmando(); as convenio) {
+    <p class="text-ink-soft">
+      @if (convenio.statusConvenio) { {{ convenio.razaoSocialConvenio }} deixará de aparecer como ativo. Seus dados continuam guardados e podem ser reativados depois. }
+      @else { {{ convenio.razaoSocialConvenio }} voltará a ficar disponível no sistema. }
+    </p>
+    <div class="mt-8 flex justify-end gap-2">
+      <button type="button" class="btn btn-secundario" (click)="confirmacaoAberta.set(false)">Cancelar</button>
+      <button type="button" class="btn" [class]="convenio.statusConvenio ? 'btn-perigo' : 'btn-primario'" [disabled]="alterandoStatus()" (click)="confirmarStatus()">
+        @if (alterandoStatus()) { <app-icone nome="loader-circle" class="size-4 animate-spin" /> }
+        {{ convenio.statusConvenio ? 'Inativar convênio' : 'Reativar convênio' }}
+      </button>
+    </div>
+  }
+</app-gaveta>
