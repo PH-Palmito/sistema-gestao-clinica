@@ -62,7 +62,7 @@ public class LogAdministrativoServiceTest {
 			assertSame(admin, log.getUsuarioExecutante());
 			assertEquals(AcaoAdministrativa.CRIACAO, log.getAcaoLog());
 			assertEquals("SETOR", log.getEntidadeLog());
-			assertEquals("Setor criado | REALIZADA PELO CPF: 526526", log.getDescricaoLog());
+			assertEquals("Setor criado", log.getDescricaoLog());
 			assertNotNull(log.getDataHoraLog());
 		} finally {
 			SecurityContextHolder.clearContext();
