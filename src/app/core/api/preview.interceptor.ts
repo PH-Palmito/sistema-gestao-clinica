@@ -1,7 +1,7 @@
 import { HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { isDevMode } from '@angular/core';
 import { of } from 'rxjs';
-import { ClinicaResponse, SetorRequest, SetorResponse } from './modelos';
+import { ClinicaResponse, ConvenioRequest, ConvenioResponse, SetorRequest, SetorResponse } from './modelos';
 
 const CLINICAS: ClinicaResponse[] = [
   {
@@ -68,12 +68,55 @@ const SETORES: SetorResponse[] = [
   },
 ];
 
+const CONVENIOS: ConvenioResponse[] = [
+  {
+    idConvenio: 1,
+    razaoSocialConvenio: 'Saúde Total Operadora Ltda',
+    nomeFantasiaConvenio: 'Saúde Total',
+    registroAnsConvenio: '123456',
+    cnpjConvenio: '12345678000190',
+    inscricaoMunicipalConvenio: null,
+    codigoPrestadoraConvenio: 'ST-001',
+    emailConvenio: 'credenciamento@saudetotal.com',
+    telefoneConvenio: '(71) 3333-1000',
+    dataCadastroConvenio: '2026-10-15',
+    statusConvenio: true,
+  },
+  {
+    idConvenio: 2,
+    razaoSocialConvenio: 'Bem Estar Assistência Médica S.A.',
+    nomeFantasiaConvenio: 'Bem Estar',
+    registroAnsConvenio: '654321',
+    cnpjConvenio: '98765432000110',
+    inscricaoMunicipalConvenio: null,
+    codigoPrestadoraConvenio: null,
+    emailConvenio: null,
+    telefoneConvenio: '(71) 3333-2000',
+    dataCadastroConvenio: '2026-10-12',
+    statusConvenio: true,
+  },
+  {
+    idConvenio: 3,
+    razaoSocialConvenio: 'Vida Plena Saúde Ltda',
+    nomeFantasiaConvenio: null,
+    registroAnsConvenio: '112233',
+    cnpjConvenio: '11222333000144',
+    inscricaoMunicipalConvenio: null,
+    codigoPrestadoraConvenio: null,
+    emailConvenio: null,
+    telefoneConvenio: null,
+    dataCadastroConvenio: '2026-10-08',
+    statusConvenio: false,
+  },
+];
+
 /**
- * Dados apenas de demonstração para /preview/setores durante `ng serve`.
+ * Dados apenas de demonstração para as rotas /preview durante `ng serve`.
  * Em build de produção, todas as requisições seguem normalmente para o back-end.
  */
 export const previewInterceptor: HttpInterceptorFn = (request, next) => {
-  if (!isDevMode() || !window.location.pathname.startsWith('/preview/setores')) return next(request);
+  const emPreview = window.location.pathname.startsWith('/preview/');
+  if (!isDevMode() || !emPreview) return next(request);
 
   const url = request.url.split('?')[0];
   if (request.method === 'GET' && url === '/api/admin/clinicas') {
@@ -102,6 +145,31 @@ export const previewInterceptor: HttpInterceptorFn = (request, next) => {
       nomeUsuarioResponsavel: null,
     };
     return of(new HttpResponse({ status: 200, body: setor }));
+  }
+
+  if (request.method === 'GET' && url === '/api/admin/convenios') {
+    const ativo = request.params.get('ativo');
+    const convenios = ativo === null ? CONVENIOS : CONVENIOS.filter((convenio) => convenio.statusConvenio === (ativo === 'true'));
+    return of(new HttpResponse({ status: 200, body: convenios }));
+  }
+
+  if (url.startsWith('/api/admin/convenios')) {
+    const dados = request.body as ConvenioRequest | null;
+    const id = Number(url.split('/').at(-1)) || 99;
+    const convenio: ConvenioResponse = {
+      idConvenio: id,
+      razaoSocialConvenio: dados?.razaoSocialConvenio ?? 'Novo convênio',
+      nomeFantasiaConvenio: dados?.nomeFantasiaConvenio ?? null,
+      registroAnsConvenio: dados?.registroAnsConvenio ?? '000000',
+      cnpjConvenio: dados?.cnpjConvenio ?? '00000000000000',
+      inscricaoMunicipalConvenio: dados?.inscricaoMunicipalConvenio ?? null,
+      codigoPrestadoraConvenio: dados?.codigoPrestadoraConvenio ?? null,
+      emailConvenio: dados?.emailConvenio ?? null,
+      telefoneConvenio: dados?.telefoneConvenio ?? null,
+      dataCadastroConvenio: '2026-10-15',
+      statusConvenio: !url.endsWith('/reativar') && request.method !== 'DELETE',
+    };
+    return of(new HttpResponse({ status: 200, body: convenio }));
   }
 
   return next(request);

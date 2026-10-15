@@ -10,6 +10,12 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/setores/preview-setores').then((m) => m.PreviewSetores),
   },
   {
+    // Prévia local sem back-end; a tela real de Convênios abaixo continua protegida.
+    path: 'preview/convenios',
+    title: 'Prévia de Convênios | Gestão Clínica',
+    loadComponent: () => import('./paginas/convenios/preview-convenios').then((m) => m.PreviewConvenios),
+  },
+  {
     path: 'login',
     title: 'Entrar | Gestão Clínica',
     canActivate: [convidadoGuard],
