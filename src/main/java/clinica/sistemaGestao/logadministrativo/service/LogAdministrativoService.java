@@ -10,24 +10,20 @@ import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import clinica.sistemaGestao.security.annotation.ExigirPerfil;
-import clinica.sistemaGestao.security.annotation.PerfilNome;
-import clinica.sistemaGestao.security.service.UsuarioAutenticadoService;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
 import clinica.sistemaGestao.logadministrativo.dtos.LogAdministrativoResponse;
 import clinica.sistemaGestao.logadministrativo.dtos.LogFiltro;
 import clinica.sistemaGestao.logadministrativo.dtos.RelatorioLogsResumo;
 import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
 import clinica.sistemaGestao.logadministrativo.entitys.LogAdministrativo;
 import clinica.sistemaGestao.logadministrativo.repository.LogAdministrativoRepository;
+import clinica.sistemaGestao.security.annotation.ExigirPerfil;
+import clinica.sistemaGestao.security.annotation.PerfilNome;
+import clinica.sistemaGestao.security.service.UsuarioAutenticadoService;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
