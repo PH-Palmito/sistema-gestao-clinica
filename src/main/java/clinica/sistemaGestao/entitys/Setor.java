@@ -32,11 +32,11 @@ public class Setor {
 
     private Boolean statusSetor;
 
-    @ManyToOne
-    @JoinColumn(name = "id_usuario_responsavel")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_usuario_responsavel", nullable = false)
     private Usuario usuarioResponsavel;
 
-    @ManyToOne
-    @JoinColumn(name = "id_clinica",nullable = false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_clinica", nullable = false)
     private Clinica clinica;
 }

@@ -16,8 +16,10 @@ import clinica.sistemaGestao.setor.dtos.SetorRequest;
 import clinica.sistemaGestao.setor.dtos.SetorResponse;
 import clinica.sistemaGestao.setor.repository.SetorRepository;
 import clinica.sistemaGestao.usuario.service.UsuarioService;
+import clinica.sistemaGestao.shared.TelefoneUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+
 
 @Service
 @RequiredArgsConstructor
@@ -34,17 +36,27 @@ public class SetorService {
 	@Transactional
 	public SetorResponse criar(SetorRequest dto) {
 
-		if (setorRepository.existsByNomeSetorIgnoreCaseAndClinica_IdClinica(dto.nomeSetor().trim(), dto.idClinica())) {
-			throw new IllegalArgumentException("SETOR JÁ CADASTRADO NESTA CLÍNICA");
+		if (setorRepository.existsByNomeSetorIgnoreCaseAndClinica_IdClinica(
+				dto.nomeSetor().trim(),
+				dto.idClinica())) {
+
+			throw new IllegalArgumentException(
+					"SETOR JÁ CADASTRADO NESTA CLÍNICA");
 		}
 
 		Setor setor = new Setor();
+
 		preencher(setor, dto);
+
 		setor.setDataCadastroSetor(LocalDate.now());
 		setor.setStatusSetor(true);
+
 		setor = setorRepository.save(setor);
 
-		logService.registrar(AcaoAdministrativa.CRIACAO, ENTIDADE, setor.getIdSetor(),
+		logService.registrar(
+				AcaoAdministrativa.CRIACAO,
+				ENTIDADE,
+				setor.getIdSetor(),
 				"Setor criado: " + setor.getNomeSetor());
 
 		return SetorResponse.from(setor);
@@ -52,8 +64,14 @@ public class SetorService {
 
 	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
 	public List<SetorResponse> listar(Boolean ativo) {
-		List<Setor> setores = ativo == null ? setorRepository.findAll() : setorRepository.findByStatusSetor(ativo);
-		return setores.stream().map(SetorResponse::from).toList();
+
+		List<Setor> setores = ativo == null
+				? setorRepository.findAll()
+				: setorRepository.findByStatusSetor(ativo);
+
+		return setores.stream()
+				.map(SetorResponse::from)
+				.toList();
 	}
 
 	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
@@ -67,15 +85,25 @@ public class SetorService {
 
 		Setor setor = obter(id);
 
-		if (setorRepository.existsByNomeSetorIgnoreCaseAndClinica_IdClinicaAndIdSetorNot(dto.nomeSetor().trim(),
-				dto.idClinica(), id)) {
-			throw new IllegalArgumentException("SETOR JÁ CADASTRADO NESTA CLÍNICA");
+		if (setorRepository
+				.existsByNomeSetorIgnoreCaseAndClinica_IdClinicaAndIdSetorNot(
+						dto.nomeSetor().trim(),
+						dto.idClinica(),
+						id)) {
+
+			throw new IllegalArgumentException(
+					"SETOR JÁ CADASTRADO NESTA CLÍNICA");
 		}
 
 		preencher(setor, dto);
+
 		setor = setorRepository.save(setor);
 
-		logService.registrar(AcaoAdministrativa.ATUALIZACAO, ENTIDADE, id, "Setor atualizado: " + setor.getNomeSetor());
+		logService.registrar(
+				AcaoAdministrativa.ATUALIZACAO,
+				ENTIDADE,
+				id,
+				"Setor atualizado: " + setor.getNomeSetor());
 
 		return SetorResponse.from(setor);
 	}
@@ -98,14 +126,26 @@ public class SetorService {
 		Setor setor = obter(id);
 
 		if (Boolean.valueOf(ativo).equals(setor.getStatusSetor())) {
-			throw new IllegalArgumentException(ativo ? "SETOR JÁ ESTÁ ATIVO" : "SETOR JÁ ESTÁ INATIVO");
+			throw new IllegalArgumentException(
+					ativo
+							? "SETOR JÁ ESTÁ ATIVO"
+							: "SETOR JÁ ESTÁ INATIVO");
 		}
 
 		setor.setStatusSetor(ativo);
+
 		setor = setorRepository.save(setor);
 
-		logService.registrar(ativo ? AcaoAdministrativa.REATIVACAO : AcaoAdministrativa.INATIVACAO, ENTIDADE, id,
-				(ativo ? "Setor reativado: " : "Setor inativado: ") + setor.getNomeSetor());
+		logService.registrar(
+				ativo
+						? AcaoAdministrativa.REATIVACAO
+						: AcaoAdministrativa.INATIVACAO,
+				ENTIDADE,
+				id,
+				(ativo
+						? "Setor reativado: "
+						: "Setor inativado: ")
+						+ setor.getNomeSetor());
 
 		return SetorResponse.from(setor);
 	}
@@ -113,16 +153,27 @@ public class SetorService {
 	private void preencher(Setor setor, SetorRequest dto) {
 
 		setor.setNomeSetor(dto.nomeSetor().trim());
+
 		setor.setEmailSetor(dto.emailSetor());
-		setor.setTelefoneSetor(dto.telefoneSetor());
-		setor.setClinica(clinicaRepository.findById(dto.idClinica())
-				.orElseThrow(() -> new RecursoNaoEncontradoException("CLÍNICA NÃO ENCONTRADA")));
+
+		setor.setTelefoneSetor(
+				TelefoneUtils.normalizar(dto.telefoneSetor()));
+
+		setor.setClinica(
+				clinicaRepository.findById(dto.idClinica())
+						.orElseThrow(() ->
+								new RecursoNaoEncontradoException(
+										"CLÍNICA NÃO ENCONTRADA")));
+
 		setor.setUsuarioResponsavel(
-				dto.idUsuarioResponsavel() == null ? null : usuarioService.buscarId(dto.idUsuarioResponsavel()));
+				usuarioService.buscarId(dto.idUsuarioResponsavel()));
 	}
 
 	private Setor obter(Long id) {
+
 		return setorRepository.findById(id)
-				.orElseThrow(() -> new RecursoNaoEncontradoException("SETOR NÃO ENCONTRADO"));
+				.orElseThrow(() ->
+						new RecursoNaoEncontradoException(
+								"SETOR NÃO ENCONTRADO"));
 	}
 }
