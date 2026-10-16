@@ -6,17 +6,17 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import clinica.sistemaGestao.clinica.repository.ClinicaRepository;
-import clinica.sistemaGestao.entitys.Setor;
-import clinica.sistemaGestao.exception.RecursoNaoEncontradoException;
-import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
-import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
+import clinica.sistemaGestao.domain.entity.Setor;
+import clinica.sistemaGestao.shared.exception.RecursoNaoEncontradoException;
+import clinica.sistemaGestao.auditoria.entity.AcaoAdministrativa;
+import clinica.sistemaGestao.auditoria.service.LogAdministrativoService;
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
 import clinica.sistemaGestao.security.annotation.PerfilNome;
-import clinica.sistemaGestao.setor.dtos.SetorRequest;
-import clinica.sistemaGestao.setor.dtos.SetorResponse;
+import clinica.sistemaGestao.setor.dto.SetorRequest;
+import clinica.sistemaGestao.setor.dto.SetorResponse;
 import clinica.sistemaGestao.setor.repository.SetorRepository;
 import clinica.sistemaGestao.usuario.service.UsuarioService;
-import clinica.sistemaGestao.shared.TelefoneUtils;
+import clinica.sistemaGestao.shared.util.TelefoneUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 

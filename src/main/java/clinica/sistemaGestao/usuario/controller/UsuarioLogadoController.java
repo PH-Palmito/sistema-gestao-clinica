@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import clinica.sistemaGestao.usuario.dtos.AlterarSenhaRequest;
-import clinica.sistemaGestao.usuario.dtos.UsuarioResponse;
+import clinica.sistemaGestao.usuario.dto.AlterarSenhaRequest;
+import clinica.sistemaGestao.usuario.dto.UsuarioResponse;
 import clinica.sistemaGestao.usuario.service.UsuarioLogadoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

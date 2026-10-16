@@ -5,15 +5,15 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import clinica.sistemaGestao.clinica.dtos.ClinicaRequest;
-import clinica.sistemaGestao.clinica.dtos.ClinicaResponse;
+import clinica.sistemaGestao.auditoria.entity.AcaoAdministrativa;
+import clinica.sistemaGestao.auditoria.service.LogAdministrativoService;
+import clinica.sistemaGestao.clinica.dto.ClinicaRequest;
+import clinica.sistemaGestao.clinica.dto.ClinicaResponse;
 import clinica.sistemaGestao.clinica.repository.ClinicaRepository;
-import clinica.sistemaGestao.entitys.Clinica;
-import clinica.sistemaGestao.exception.RecursoNaoEncontradoException;
-import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
-import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
+import clinica.sistemaGestao.domain.entity.Clinica;
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
 import clinica.sistemaGestao.security.annotation.PerfilNome;
+import clinica.sistemaGestao.shared.exception.RecursoNaoEncontradoException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -44,7 +44,10 @@ public class ClinicaService {
 
 		clinica = clinicaRepository.save(clinica);
 
-		logService.registrar(AcaoAdministrativa.CRIACAO, ENTIDADE, clinica.getIdClinica(),
+		logService.registrar(
+				AcaoAdministrativa.CRIACAO,
+				ENTIDADE,
+				clinica.getIdClinica(),
 				"Clínica criada: " + clinica.getRazaoSocial());
 
 		return toResponse(clinica);
@@ -54,10 +57,13 @@ public class ClinicaService {
 	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
 	public List<ClinicaResponse> listar(Boolean ativo) {
 
-		List<Clinica> clinicas = ativo == null ? clinicaRepository.findAll()
+		List<Clinica> clinicas = ativo == null
+				? clinicaRepository.findAll()
 				: clinicaRepository.findByStatusClinica(ativo);
 
-		return clinicas.stream().map(this::toResponse).toList();
+		return clinicas.stream()
+				.map(this::toResponse)
+				.toList();
 	}
 
 	// BUSCAR CLÍNICA POR ID
@@ -74,16 +80,22 @@ public class ClinicaService {
 
 		Clinica clinica = obter(id);
 
-		if (clinicaRepository.existsByCnpjAndIdClinicaNot(dto.cnpj().trim(), id)) {
+		if (clinicaRepository.existsByCnpjAndIdClinicaNot(
+				dto.cnpj().trim(),
+				id)) {
 
-			throw new IllegalArgumentException("CNPJ JÁ CADASTRADO EM OUTRA CLÍNICA");
+			throw new IllegalArgumentException(
+					"CNPJ JÁ CADASTRADO EM OUTRA CLÍNICA");
 		}
 
 		preencher(clinica, dto);
 
 		clinica = clinicaRepository.save(clinica);
 
-		logService.registrar(AcaoAdministrativa.ATUALIZACAO, ENTIDADE, id,
+		logService.registrar(
+				AcaoAdministrativa.ATUALIZACAO,
+				ENTIDADE,
+				id,
 				"Clínica atualizada: " + clinica.getRazaoSocial());
 
 		return toResponse(clinica);
@@ -110,23 +122,37 @@ public class ClinicaService {
 
 		Clinica clinica = obter(id);
 
-		if (Boolean.valueOf(ativo).equals(clinica.getStatusClinica())) {
+		if (Boolean.valueOf(ativo)
+				.equals(clinica.getStatusClinica())) {
 
-			throw new IllegalArgumentException(ativo ? "CLÍNICA JÁ ESTÁ ATIVA" : "CLÍNICA JÁ ESTÁ INATIVA");
+			throw new IllegalArgumentException(
+					ativo
+							? "CLÍNICA JÁ ESTÁ ATIVA"
+							: "CLÍNICA JÁ ESTÁ INATIVA");
 		}
 
 		clinica.setStatusClinica(ativo);
 
 		clinica = clinicaRepository.save(clinica);
 
-		logService.registrar(ativo ? AcaoAdministrativa.REATIVACAO : AcaoAdministrativa.INATIVACAO, ENTIDADE, id,
-				(ativo ? "Clínica reativada: " : "Clínica inativada: ") + clinica.getRazaoSocial());
+		logService.registrar(
+				ativo
+						? AcaoAdministrativa.REATIVACAO
+						: AcaoAdministrativa.INATIVACAO,
+				ENTIDADE,
+				id,
+				(ativo
+						? "Clínica reativada: "
+						: "Clínica inativada: ")
+						+ clinica.getRazaoSocial());
 
 		return toResponse(clinica);
 	}
 
 	// PREENCHER DADOS DA CLÍNICA
-	private void preencher(Clinica clinica, ClinicaRequest dto) {
+	private void preencher(
+			Clinica clinica,
+			ClinicaRequest dto) {
 
 		clinica.setRazaoSocial(dto.razaoSocial().trim());
 		clinica.setCnpj(dto.cnpj().trim());
@@ -141,42 +167,65 @@ public class ClinicaService {
 		clinica.setEmailClinica(dto.emailClinica());
 		clinica.setTelefoneClinica(dto.telefoneClinica());
 
-		clinica.setNomeResponsavelLegalClinica(dto.nomeResponsavelLegalClinica());
+		clinica.setNomeResponsavelLegalClinica(
+				dto.nomeResponsavelLegalClinica());
 
-		clinica.setAtividadePrincipalClinica(dto.atividadePrincipalClinica());
+		clinica.setAtividadePrincipalClinica(
+				dto.atividadePrincipalClinica());
 
-		clinica.setMissaoClinica(dto.missaoClinica());
+		clinica.setMissaoClinica(
+				dto.missaoClinica());
 
-		clinica.setNumeroAlvaraFuncionamentoClinica(dto.numeroAlvaraFuncionamentoClinica());
+		clinica.setNumeroAlvaraFuncionamentoClinica(
+				dto.numeroAlvaraFuncionamentoClinica());
 
-		clinica.setNumeroAlvaraSanitario(dto.numeroAlvaraSanitario());
+		clinica.setNumeroAlvaraSanitario(
+				dto.numeroAlvaraSanitario());
 
-		clinica.setRegistroCrmClinica(dto.registroCrmClinica());
+		clinica.setRegistroCrmClinica(
+				dto.registroCrmClinica());
 
-		clinica.setDiretorTecnicoClinica(dto.diretorTecnicoClinica());
+		clinica.setDiretorTecnicoClinica(
+				dto.diretorTecnicoClinica());
 
-		clinica.setCrmDiretorTecnicoClinica(dto.crmDiretorTecnicoClinica());
-		clinica.setDataCadastroClinica(LocalDate.now());
-		clinica.setStatusClinica(true);
+		clinica.setCrmDiretorTecnicoClinica(
+				dto.crmDiretorTecnicoClinica());
 	}
 
 	// BUSCAR ENTIDADE
 	private Clinica obter(Long id) {
 
 		return clinicaRepository.findById(id)
-				.orElseThrow(() -> new RecursoNaoEncontradoException("CLÍNICA NÃO ENCONTRADA"));
+				.orElseThrow(() ->
+						new RecursoNaoEncontradoException(
+								"CLÍNICA NÃO ENCONTRADA"));
 	}
 
 	// CONVERTER ENTITY PARA RESPONSE
-	private ClinicaResponse toResponse(Clinica clinica) {
+	private ClinicaResponse toResponse(
+			Clinica clinica) {
 
-		return new ClinicaResponse(clinica.getIdClinica(), clinica.getRazaoSocial(), clinica.getCnpj(),
-				clinica.getRuaClinica(), clinica.getBairroClinica(), clinica.getCidadeClinica(),
-				clinica.getEstadoClinica(), clinica.getPaisClinica(), clinica.getCepClinica(),
-				clinica.getEmailClinica(), clinica.getTelefoneClinica(), clinica.getNomeResponsavelLegalClinica(),
-				clinica.getAtividadePrincipalClinica(), clinica.getMissaoClinica(),
-				clinica.getNumeroAlvaraFuncionamentoClinica(), clinica.getNumeroAlvaraSanitario(),
-				clinica.getRegistroCrmClinica(), clinica.getDiretorTecnicoClinica(),
-				clinica.getCrmDiretorTecnicoClinica(), clinica.getDataCadastroClinica(), clinica.getStatusClinica());
+		return new ClinicaResponse(
+				clinica.getIdClinica(),
+				clinica.getRazaoSocial(),
+				clinica.getCnpj(),
+				clinica.getRuaClinica(),
+				clinica.getBairroClinica(),
+				clinica.getCidadeClinica(),
+				clinica.getEstadoClinica(),
+				clinica.getPaisClinica(),
+				clinica.getCepClinica(),
+				clinica.getEmailClinica(),
+				clinica.getTelefoneClinica(),
+				clinica.getNomeResponsavelLegalClinica(),
+				clinica.getAtividadePrincipalClinica(),
+				clinica.getMissaoClinica(),
+				clinica.getNumeroAlvaraFuncionamentoClinica(),
+				clinica.getNumeroAlvaraSanitario(),
+				clinica.getRegistroCrmClinica(),
+				clinica.getDiretorTecnicoClinica(),
+				clinica.getCrmDiretorTecnicoClinica(),
+				clinica.getDataCadastroClinica(),
+				clinica.getStatusClinica());
 	}
 }

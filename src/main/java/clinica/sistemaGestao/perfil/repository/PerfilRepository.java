@@ -4,7 +4,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import clinica.sistemaGestao.entitys.Perfil;
+import clinica.sistemaGestao.domain.entity.Perfil;
 import clinica.sistemaGestao.security.annotation.PerfilNome;
 
 public interface PerfilRepository extends JpaRepository<Perfil, Long> {

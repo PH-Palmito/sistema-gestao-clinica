@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import clinica.sistemaGestao.clinica.dtos.ClinicaRequest;
-import clinica.sistemaGestao.clinica.dtos.ClinicaResponse;
+import clinica.sistemaGestao.clinica.dto.ClinicaRequest;
+import clinica.sistemaGestao.clinica.dto.ClinicaResponse;
 import clinica.sistemaGestao.clinica.service.ClinicaService;
 
 import jakarta.validation.Valid;

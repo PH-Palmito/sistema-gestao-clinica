@@ -15,9 +15,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
-import clinica.sistemaGestao.entitys.Usuario;
-import clinica.sistemaGestao.entitys.Perfil;
-import clinica.sistemaGestao.security.UsuarioServiceSecurity;
+import clinica.sistemaGestao.domain.entity.Usuario;
+import clinica.sistemaGestao.domain.entity.Perfil;
+import clinica.sistemaGestao.security.service.UsuarioServiceSecurity;
 import clinica.sistemaGestao.usuario.service.UsuarioService;
 
 @ExtendWith(MockitoExtension.class)

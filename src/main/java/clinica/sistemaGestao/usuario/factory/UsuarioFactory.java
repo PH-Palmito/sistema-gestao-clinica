@@ -5,9 +5,9 @@ import java.util.Set;
 
 import org.springframework.stereotype.Component;
 
-import clinica.sistemaGestao.entitys.*;
+import clinica.sistemaGestao.domain.entity.*;
 import clinica.sistemaGestao.security.annotation.PerfilNome;
-import clinica.sistemaGestao.usuario.dtos.UsuarioRequest;
+import clinica.sistemaGestao.usuario.dto.UsuarioRequest;
 
 import lombok.RequiredArgsConstructor;
 

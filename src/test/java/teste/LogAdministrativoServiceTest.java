@@ -22,14 +22,14 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import clinica.sistemaGestao.entitys.Usuario;
+import clinica.sistemaGestao.domain.entity.Usuario;
 import clinica.sistemaGestao.security.service.UsuarioAutenticadoService;
-import clinica.sistemaGestao.logadministrativo.dtos.LogFiltro;
-import clinica.sistemaGestao.logadministrativo.dtos.RelatorioLogsResumo;
-import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
-import clinica.sistemaGestao.logadministrativo.entitys.LogAdministrativo;
-import clinica.sistemaGestao.logadministrativo.repository.LogAdministrativoRepository;
-import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
+import clinica.sistemaGestao.auditoria.dto.LogFiltro;
+import clinica.sistemaGestao.auditoria.dto.RelatorioLogsResumo;
+import clinica.sistemaGestao.auditoria.entity.AcaoAdministrativa;
+import clinica.sistemaGestao.auditoria.entity.LogAdministrativo;
+import clinica.sistemaGestao.auditoria.repository.LogAdministrativoRepository;
+import clinica.sistemaGestao.auditoria.service.LogAdministrativoService;
 
 @ExtendWith(MockitoExtension.class)
 public class LogAdministrativoServiceTest {

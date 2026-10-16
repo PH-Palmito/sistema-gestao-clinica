@@ -11,9 +11,9 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import clinica.sistemaGestao.entitys.*;
+import clinica.sistemaGestao.domain.entity.*;
 
-import clinica.sistemaGestao.usuario.dtos.*;
+import clinica.sistemaGestao.usuario.dto.*;
 import clinica.sistemaGestao.usuario.factory.UsuarioFactory;
 import clinica.sistemaGestao.usuario.repository.UsuarioRepository;
 import clinica.sistemaGestao.perfil.repository.PerfilRepository;
@@ -21,14 +21,14 @@ import clinica.sistemaGestao.perfil.repository.PerfilRepository;
 import clinica.sistemaGestao.clinica.repository.ClinicaRepository;
 import clinica.sistemaGestao.setor.repository.SetorRepository;
 
-import clinica.sistemaGestao.exception.RecursoNaoEncontradoException;
+import clinica.sistemaGestao.shared.exception.RecursoNaoEncontradoException;
 
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
 import clinica.sistemaGestao.security.annotation.PerfilNome;
 import clinica.sistemaGestao.security.service.UsuarioAutenticadoService;
 
-import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
-import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
+import clinica.sistemaGestao.auditoria.entity.AcaoAdministrativa;
+import clinica.sistemaGestao.auditoria.service.LogAdministrativoService;
 
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;

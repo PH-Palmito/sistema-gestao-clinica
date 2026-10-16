@@ -18,13 +18,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import clinica.sistemaGestao.entitys.Perfil;
-import clinica.sistemaGestao.entitys.Setor;
-import clinica.sistemaGestao.entitys.Usuario;
-import clinica.sistemaGestao.security.dtos.UsuarioDTO;
+import clinica.sistemaGestao.domain.entity.Perfil;
+import clinica.sistemaGestao.domain.entity.Setor;
+import clinica.sistemaGestao.domain.entity.Usuario;
+import clinica.sistemaGestao.security.dto.UsuarioDTO;
 import clinica.sistemaGestao.security.service.UsuarioCadastroService;
 import clinica.sistemaGestao.usuario.repository.UsuarioRepository;
-import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
+import clinica.sistemaGestao.auditoria.service.LogAdministrativoService;
 
 @ExtendWith(MockitoExtension.class)
 public class UsuarioCadastroServiceTest {

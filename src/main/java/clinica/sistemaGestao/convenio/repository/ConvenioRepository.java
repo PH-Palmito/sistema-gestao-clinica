@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import clinica.sistemaGestao.entitys.Convenio;
+import clinica.sistemaGestao.domain.entity.Convenio;
 
 public interface ConvenioRepository extends JpaRepository<Convenio, Long> {
 	List<Convenio> findByStatusConvenio(Boolean status);

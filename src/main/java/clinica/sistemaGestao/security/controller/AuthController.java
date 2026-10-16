@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import clinica.sistemaGestao.security.dtos.LoginRequest;
+import clinica.sistemaGestao.security.dto.LoginRequest;
 import clinica.sistemaGestao.security.service.TokenService;
 import lombok.RequiredArgsConstructor;
 

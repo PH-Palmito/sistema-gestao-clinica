@@ -20,17 +20,18 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import clinica.sistemaGestao.entitys.Clinica;
-import clinica.sistemaGestao.entitys.Setor;
-import clinica.sistemaGestao.exception.RecursoNaoEncontradoException;
+import clinica.sistemaGestao.domain.entity.Clinica;
+import clinica.sistemaGestao.domain.entity.Setor;
+import clinica.sistemaGestao.domain.entity.Usuario;
+import clinica.sistemaGestao.shared.exception.RecursoNaoEncontradoException;
 import clinica.sistemaGestao.clinica.repository.ClinicaRepository;
-import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
-import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
-import clinica.sistemaGestao.setor.dtos.SetorRequest;
-import clinica.sistemaGestao.setor.dtos.SetorResponse;
+import clinica.sistemaGestao.auditoria.entity.AcaoAdministrativa;
+import clinica.sistemaGestao.auditoria.service.LogAdministrativoService;
+import clinica.sistemaGestao.setor.dto.SetorRequest;
+import clinica.sistemaGestao.setor.dto.SetorResponse;
 import clinica.sistemaGestao.setor.repository.SetorRepository;
 import clinica.sistemaGestao.setor.service.SetorService;
-import clinica.sistemaGestao.usuario.repository.UsuarioRepository;
+import clinica.sistemaGestao.usuario.service.UsuarioService;
 
 @ExtendWith(MockitoExtension.class)
 public class SetorServiceTest {
@@ -42,7 +43,7 @@ public class SetorServiceTest {
 	private ClinicaRepository clinicaRepository;
 
 	@Mock
-	private UsuarioRepository usuarioRepository;
+	private UsuarioService usuarioService;
 
 	@Mock
 	private LogAdministrativoService logService;
@@ -77,7 +78,14 @@ public class SetorServiceTest {
 			return setor;
 		});
 
-		SetorResponse resposta = setorService.criar(new SetorRequest(" RECEPCAO ", null, null, 1L, null));
+		Usuario responsavel = new Usuario();
+responsavel.setIdUsuario(2L);
+responsavel.setNomeUsuario("RESPONSAVEL TESTE");
+
+when(usuarioService.buscarId(2L)).thenReturn(responsavel);
+
+SetorResponse resposta = setorService.criar(
+        new SetorRequest(" RECEPCAO ", null, null, 1L, 2L));
 
 		assertEquals(10L, resposta.idSetor());
 		assertEquals("RECEPCAO", resposta.nomeSetor());

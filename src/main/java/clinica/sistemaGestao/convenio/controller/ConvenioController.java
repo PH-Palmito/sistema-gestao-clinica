@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import clinica.sistemaGestao.convenio.dtos.ConvenioRequest;
-import clinica.sistemaGestao.convenio.dtos.ConvenioResponse;
+import clinica.sistemaGestao.convenio.dto.ConvenioRequest;
+import clinica.sistemaGestao.convenio.dto.ConvenioResponse;
 import clinica.sistemaGestao.convenio.service.ConvenioService;
 
 @RestController

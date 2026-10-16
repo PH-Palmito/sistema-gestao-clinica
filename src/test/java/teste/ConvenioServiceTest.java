@@ -19,13 +19,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import clinica.sistemaGestao.entitys.Convenio;
-import clinica.sistemaGestao.convenio.dtos.ConvenioRequest;
-import clinica.sistemaGestao.convenio.dtos.ConvenioResponse;
+import clinica.sistemaGestao.domain.entity.Convenio;
+import clinica.sistemaGestao.convenio.dto.ConvenioRequest;
+import clinica.sistemaGestao.convenio.dto.ConvenioResponse;
 import clinica.sistemaGestao.convenio.repository.ConvenioRepository;
 import clinica.sistemaGestao.convenio.service.ConvenioService;
-import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
-import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
+import clinica.sistemaGestao.auditoria.entity.AcaoAdministrativa;
+import clinica.sistemaGestao.auditoria.service.LogAdministrativoService;
 
 @ExtendWith(MockitoExtension.class)
 public class ConvenioServiceTest {

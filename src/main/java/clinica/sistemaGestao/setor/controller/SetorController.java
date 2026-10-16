@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import clinica.sistemaGestao.setor.dtos.SetorRequest;
-import clinica.sistemaGestao.setor.dtos.SetorResponse;
+import clinica.sistemaGestao.setor.dto.SetorRequest;
+import clinica.sistemaGestao.setor.dto.SetorResponse;
 import clinica.sistemaGestao.setor.service.SetorService;
 
 @RestController

@@ -7,11 +7,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import clinica.sistemaGestao.security.annotation.PerfilNome;
-import clinica.sistemaGestao.usuario.dtos.RedefinirSenhaRequest;
-import clinica.sistemaGestao.usuario.dtos.UsuarioAtualizacaoRequest;
-import clinica.sistemaGestao.usuario.dtos.UsuarioFiltro;
-import clinica.sistemaGestao.usuario.dtos.UsuarioRequest;
-import clinica.sistemaGestao.usuario.dtos.UsuarioResponse;
+import clinica.sistemaGestao.usuario.dto.RedefinirSenhaRequest;
+import clinica.sistemaGestao.usuario.dto.UsuarioAtualizacaoRequest;
+import clinica.sistemaGestao.usuario.dto.UsuarioFiltro;
+import clinica.sistemaGestao.usuario.dto.UsuarioRequest;
+import clinica.sistemaGestao.usuario.dto.UsuarioResponse;
 import clinica.sistemaGestao.usuario.service.UsuarioService;
 
 import jakarta.validation.Valid;

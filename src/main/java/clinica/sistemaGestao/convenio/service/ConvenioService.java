@@ -5,17 +5,17 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import clinica.sistemaGestao.entitys.Convenio;
-import clinica.sistemaGestao.exception.RecursoNaoEncontradoException;
+import clinica.sistemaGestao.domain.entity.Convenio;
+import clinica.sistemaGestao.shared.exception.RecursoNaoEncontradoException;
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
 import clinica.sistemaGestao.security.annotation.PerfilNome;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import clinica.sistemaGestao.convenio.dtos.ConvenioRequest;
-import clinica.sistemaGestao.convenio.dtos.ConvenioResponse;
+import clinica.sistemaGestao.convenio.dto.ConvenioRequest;
+import clinica.sistemaGestao.convenio.dto.ConvenioResponse;
 import clinica.sistemaGestao.convenio.repository.ConvenioRepository;
-import clinica.sistemaGestao.logadministrativo.entitys.AcaoAdministrativa;
-import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
+import clinica.sistemaGestao.auditoria.entity.AcaoAdministrativa;
+import clinica.sistemaGestao.auditoria.service.LogAdministrativoService;
 
 @Service
 @RequiredArgsConstructor

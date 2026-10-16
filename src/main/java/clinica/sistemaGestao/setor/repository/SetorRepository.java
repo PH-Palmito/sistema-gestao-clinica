@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import clinica.sistemaGestao.entitys.Setor;
+import clinica.sistemaGestao.domain.entity.Setor;
 
 public interface SetorRepository extends JpaRepository<Setor, Long> {
 	List<Setor> findByStatusSetor(Boolean status);

@@ -17,13 +17,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import clinica.sistemaGestao.entitys.Perfil;
-import clinica.sistemaGestao.entitys.Usuario;
-import clinica.sistemaGestao.logadministrativo.service.LogAdministrativoService;
+import clinica.sistemaGestao.domain.entity.Perfil;
+import clinica.sistemaGestao.domain.entity.Usuario;
+import clinica.sistemaGestao.auditoria.service.LogAdministrativoService;
 import clinica.sistemaGestao.security.annotation.PerfilNome;
 import clinica.sistemaGestao.security.service.UsuarioAutenticadoService;
-import clinica.sistemaGestao.usuario.dtos.AlterarSenhaRequest;
-import clinica.sistemaGestao.usuario.dtos.UsuarioResponse;
+import clinica.sistemaGestao.usuario.dto.AlterarSenhaRequest;
+import clinica.sistemaGestao.usuario.dto.UsuarioResponse;
 import clinica.sistemaGestao.usuario.repository.UsuarioRepository;
 import clinica.sistemaGestao.usuario.service.UsuarioLogadoService;
 
