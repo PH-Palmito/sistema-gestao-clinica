@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
-import clinica.sistemaGestao.security.dto.UsuarioDTO;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -27,18 +26,7 @@ import lombok.experimental.SuperBuilder;
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 public class Usuario {
-
-    public Usuario(UsuarioDTO dto) {
-    	setNomeUsuario(dto.nome());
-    	setCpfUsuario(dto.cpf());
-    	setDataCadastroUsuario(LocalDate.now());
-    	setEmailUsuario(dto.email());
-    	setFuncaoUsuario(dto.funcao());
-    	setPerfis(dto.perfis());
-    	setSetor(dto.setor());
-	}
-
-	@Id
+@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idUsuario;
 
