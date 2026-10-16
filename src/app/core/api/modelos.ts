@@ -29,6 +29,7 @@ export type ClinicaRequest = {
   crmDiretorTecnicoClinica: string | null;
 };
 
+
 export type ClinicaResponse = { [K in keyof ClinicaRequest]: ClinicaRequest[K] | null } & {
   idClinica: number;
   razaoSocial: string;
@@ -36,7 +37,22 @@ export type ClinicaResponse = { [K in keyof ClinicaRequest]: ClinicaRequest[K] |
   dataCadastroClinica: string;
   statusClinica: boolean;
 };
-
+// ---------- Usuário (/api/admin/usuarios) ----------
+export type UsuarioResponse = {
+  idUsuario: number;
+  nomeUsuario: string;
+  cpfUsuario: string;
+  emailUsuario: string | null;
+  telefoneUsuario: string | null;
+  funcaoUsuario: string | null;
+  dataCadastroUsuario: string;
+  statusUsuario: boolean;
+  idClinica: number | null;
+  razaoSocialClinica: string | null;
+  idSetor: number | null;
+  nomeSetor: string | null;
+  perfis: PerfilNome[];
+};
 // ---------- Setor (/api/admin/setores) ----------
 export type SetorRequest = {
   nomeSetor: string;
