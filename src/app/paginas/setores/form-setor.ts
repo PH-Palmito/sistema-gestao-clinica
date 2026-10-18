@@ -3,12 +3,13 @@ import { Component, OnInit, inject, input, output, signal } from '@angular/core'
 import { FieldTree, FormField, form, submit } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { lerErro } from '../../core/api/erros';
-import { ClinicaResponse, SetorResponse } from '../../core/api/modelos';
+import { ClinicaResponse, SetorResponse, UsuarioResponse } from '../../core/api/modelos';
 import { Toaster } from '../../core/toast';
 import { Campo } from '../../shared/campo';
 import { Icone } from '../../shared/icone';
 import { paraRequest, schemaSetor, SetorModelo, valoresIniciais } from './setor-form';
 import { SetoresApi } from './setores-api';
+import { UsuariosApi } from '../../core/api/usuarios-api';
 
 @Component({
   selector: 'app-form-setor',
@@ -19,6 +20,7 @@ export class FormSetor implements OnInit {
   private readonly api = inject(SetoresApi);
   private readonly http = inject(HttpClient);
   private readonly toaster = inject(Toaster);
+  private readonly usuariosApi = inject(UsuariosApi);
 
   readonly setor = input<SetorResponse | null>(null);
   readonly salvo = output<void>();
@@ -29,20 +31,31 @@ export class FormSetor implements OnInit {
   protected readonly clinicas = signal<ClinicaResponse[]>([]);
   protected readonly carregandoClinicas = signal(true);
   protected readonly salvando = signal(false);
+  protected readonly usuarios = signal<UsuarioResponse[]>([]);
+  protected readonly carregandoUsuarios = signal(true);
 
   async ngOnInit() {
-    this.modelo.set(valoresIniciais(this.setor()));
-    try {
-      const clinicas = await firstValueFrom(
-        this.http.get<ClinicaResponse[]>('/api/admin/clinicas', { params: { ativo: true } }),
-      );
-      this.clinicas.set(clinicas);
-    } catch (e) {
-      this.toaster.erro(lerErro(e).mensagem);
-    } finally {
-      this.carregandoClinicas.set(false);
-    }
+  this.modelo.set(valoresIniciais(this.setor()));
+
+  try {
+    const [clinicas, usuarios] = await Promise.all([
+      firstValueFrom(
+        this.http.get<ClinicaResponse[]>('/api/admin/clinicas', {
+          params: { ativo: true },
+        }),
+      ),
+      this.usuariosApi.listarAtivos(),
+    ]);
+
+    this.clinicas.set(clinicas);
+    this.usuarios.set(usuarios);
+  } catch (e) {
+    this.toaster.erro(lerErro(e).mensagem);
+  } finally {
+    this.carregandoClinicas.set(false);
+    this.carregandoUsuarios.set(false);
   }
+}
 
   protected async salvar(evento: Event) {
     evento.preventDefault();
