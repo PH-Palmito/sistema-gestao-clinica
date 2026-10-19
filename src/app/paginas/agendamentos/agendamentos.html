@@ -1,0 +1,153 @@
+<app-cabecalho-pagina
+  titulo="Agendamentos"
+  descricao="Cadastre pacientes e organize a agenda dos profissionais."
+/>
+
+@if (podeAgendar()) {
+  <div class="grid gap-6 xl:grid-cols-2">
+    <form
+      class="rounded-2xl border border-line bg-surface p-5"
+      (submit)="cadastrarPaciente(); $event.preventDefault()"
+    >
+      <h2 class="font-display text-xl font-semibold">Novo paciente</h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <input
+          class="campo"
+          aria-label="Nome completo"
+          placeholder="Nome completo"
+          [value]="pacienteNome"
+          (input)="pacienteNome = $any($event.target).value"
+          required
+        />
+        <input
+          class="campo"
+          aria-label="CPF do paciente"
+          placeholder="CPF (somente números)"
+          pattern="[0-9]{11}"
+          maxlength="11"
+          [value]="pacienteCpf"
+          (input)="pacienteCpf = $any($event.target).value"
+          required
+        />
+      </div>
+      <button class="btn btn-secundario mt-4" type="submit" [disabled]="salvando()">
+        Cadastrar paciente
+      </button>
+    </form>
+
+    <form
+      class="rounded-2xl border border-line bg-surface p-5"
+      (submit)="agendar(); $event.preventDefault()"
+    >
+      <h2 class="font-display text-xl font-semibold">Nova consulta</h2>
+      @if (colaboradores.error()) {
+        <p role="alert" class="text-danger">Não foi possível carregar os profissionais.</p>
+      }
+      @if (pacientes.error()) {
+        <p role="alert" class="text-danger">Não foi possível carregar os pacientes.</p>
+      }
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <select
+          class="campo"
+          aria-label="Paciente"
+          [value]="idPaciente"
+          (change)="idPaciente = $any($event.target).value"
+          required
+        >
+          <option value="">Paciente</option>
+          @for (p of pacientes.hasValue() ? pacientes.value() : []; track p.idPaciente) {
+            <option [value]="p.idPaciente">
+              {{ p.nomePaciente }} — {{ formatarCpf(p.cpfPaciente) }}
+            </option>
+          }
+        </select>
+        <select
+          class="campo"
+          aria-label="Profissional"
+          [value]="idColaborador"
+          (change)="idColaborador = $any($event.target).value"
+          required
+        >
+          <option value="">Profissional</option>
+          @for (c of colaboradores.hasValue() ? colaboradores.value() : []; track c.idUsuario) {
+            <option [value]="c.idUsuario">{{ c.nomeUsuario }}</option>
+          }
+        </select>
+        <input
+          class="campo"
+          aria-label="Data da consulta"
+          type="date"
+          [value]="dia()"
+          (input)="dia.set($any($event.target).value)"
+          required
+        />
+        <input
+          class="campo"
+          aria-label="Horário da consulta"
+          type="time"
+          [value]="horario"
+          (input)="horario = $any($event.target).value"
+          required
+        />
+      </div>
+      <button class="btn btn-primario mt-4" type="submit" [disabled]="salvando()">
+        Agendar consulta
+      </button>
+    </form>
+  </div>
+}
+<div class="mt-8 flex items-center gap-3">
+  <label class="text-sm font-bold" for="dia">Agenda do dia</label
+  ><input
+    id="dia"
+    class="campo w-auto"
+    aria-label="Data da consulta"
+    type="date"
+    [value]="dia()"
+    (input)="dia.set($any($event.target).value)"
+  />
+</div>
+@if (erro(); as mensagem) {
+  <p class="mt-4 rounded-lg bg-danger-wash p-3 text-danger">{{ mensagem }}</p>
+} @else if (agenda.hasValue() && agenda.value().length === 0) {
+  <app-estado-vazio
+    class="mt-4"
+    titulo="Nenhuma consulta"
+    texto="Escolha outro dia ou cadastre o primeiro agendamento."
+  />
+} @else {
+  <div class="mt-4 overflow-x-auto rounded-2xl border border-line bg-surface">
+    <table class="w-full min-w-[620px] text-left text-sm">
+      <thead class="border-b border-line text-ink-soft">
+        <tr>
+          <th class="px-5 py-3 font-normal">Horário</th>
+          <th class="px-5 py-3 font-normal">Paciente</th>
+          <th class="px-5 py-3 font-normal">Profissional</th>
+          <th class="px-5 py-3 font-normal">Status</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of agenda.hasValue() ? agenda.value() : []; track a.idAgendamento) {
+          <tr class="border-b border-line last:border-0">
+            <td class="px-5 py-4 font-bold">{{ a.horarioAgendamento }}</td>
+            <td class="px-5 py-4">{{ a.nomePaciente }}</td>
+            <td class="px-5 py-4">{{ a.nomeColaborador }}</td>
+            <td class="px-5 py-4">{{ a.status }}</td>
+            <td class="px-5 py-4">
+              @if (a.status === 'AGENDADO' && podeAgendar()) {
+                <button
+                  class="btn btn-secundario"
+                  type="button"
+                  (click)="cancelar(a.idAgendamento)"
+                >
+                  Cancelar
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

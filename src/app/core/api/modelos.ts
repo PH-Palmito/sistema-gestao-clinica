@@ -128,6 +128,12 @@ export type RelatorioLogsResumo = {
   porUsuario: Record<string, number>;
 };
 
+export type PacienteResponse = { idPaciente: number; nomePaciente: string; cpfPaciente: string };
+export type UsuarioResumo = { idUsuario: number; nomeUsuario: string; cpfUsuario: string; perfis: string[] };
+export type AgendamentoRequest = { idPaciente: number; idColaborador: number; diaAgendamento: string; horarioAgendamento: string };
+export type AgendamentoResponse = AgendamentoRequest & { idAgendamento: number; status: string; nomePaciente: string; nomeColaborador: string };
+export type AtendimentoResponse = { idAtendimento: number; idAgendamento: number; nomePaciente: string; nomeColaborador: string; inicioAtendimento: string; horarioEncerramentoAtendimento: string | null; sintomasAtendimento: string; diagnosticoColaboradorAtendimento: string; statusAtendimento: boolean };
+
 // Formato do PagedModel do Spring (resposta paginada).
 export type Pagina<T> = {
   content: T[];

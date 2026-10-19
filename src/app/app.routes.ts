@@ -53,6 +53,16 @@ export const routes: Routes = [
         title: 'Histórico | Gestão Clínica',
         loadComponent: () => import('./paginas/logs/logs').then((m) => m.Logs),
       },
+      {
+        path: 'agendamentos',
+        title: 'Agendamentos | Gestão Clínica',
+        loadComponent: () => import('./paginas/agendamentos/agendamentos').then((m) => m.Agendamentos),
+      },
+      {
+        path: 'atendimentos',
+        title: 'Atendimentos | Gestão Clínica',
+        loadComponent: () => import('./paginas/atendimentos/atendimentos').then((m) => m.Atendimentos),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
