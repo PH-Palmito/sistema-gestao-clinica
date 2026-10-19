@@ -16,6 +16,12 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/convenios/preview-convenios').then((m) => m.PreviewConvenios),
   },
   {
+    // Prévia local sem back-end; a tela real de Pacientes abaixo continua protegida.
+    path: 'preview/pacientes',
+    title: 'Prévia de Pacientes | Gestão Clínica',
+    loadComponent: () => import('./paginas/pacientes/preview-pacientes').then((m) => m.PreviewPacientes),
+  },
+  {
     path: 'login',
     title: 'Entrar | Gestão Clínica',
     canActivate: [convidadoGuard],
@@ -47,6 +53,11 @@ export const routes: Routes = [
         path: 'convenios',
         title: 'Convênios | Gestão Clínica',
         loadComponent: () => import('./paginas/convenios/convenios').then((m) => m.Convenios),
+      },
+      {
+        path: 'pacientes',
+        title: 'Pacientes | Gestão Clínica',
+        loadComponent: () => import('./paginas/pacientes/pacientes').then((m) => m.Pacientes),
       },
       {
         path: 'logs',

@@ -21,6 +21,7 @@ const MENU: ItemMenu[] = [
   { rota: '/convenios', rotulo: 'Convênios', icone: 'handshake' },
   { rota: '/agendamentos', rotulo: 'Agendamentos', icone: 'layout-dashboard' },
   { rota: '/atendimentos', rotulo: 'Atendimentos', icone: 'heart-pulse' },
+  { rota: '/pacientes', rotulo: 'Pacientes', icone: 'user-round' },
   { rota: '/logs', rotulo: 'Histórico', icone: 'scroll-text' },
 ];
 
@@ -95,3 +96,4 @@ export class Shell {
     this.router.navigate(['/login']);
   }
 }
+

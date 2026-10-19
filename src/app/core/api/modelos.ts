@@ -93,6 +93,16 @@ export type ConvenioResponse = ConvenioRequest & {
   statusConvenio: boolean;
 };
 
+// ---------- Paciente (/api/pacientes) ----------
+export type PacienteRequest = {
+  nomePaciente: string;
+  cpfPaciente: string;
+};
+
+export type PacienteResponse = PacienteRequest & {
+  idPaciente: number;
+};
+
 // ---------- Log administrativo (/api/admin/logs) ----------
 export type AcaoAdministrativa = "CRIACAO" | "ATUALIZACAO" | "INATIVACAO" | "REATIVACAO";
 
@@ -128,7 +138,7 @@ export type RelatorioLogsResumo = {
   porUsuario: Record<string, number>;
 };
 
-export type PacienteResponse = { idPaciente: number; nomePaciente: string; cpfPaciente: string };
+
 export type UsuarioResumo = { idUsuario: number; nomeUsuario: string; cpfUsuario: string; perfis: string[] };
 export type AgendamentoRequest = { idPaciente: number; idColaborador: number; diaAgendamento: string; horarioAgendamento: string };
 export type AgendamentoResponse = AgendamentoRequest & { idAgendamento: number; status: string; nomePaciente: string; nomeColaborador: string };
@@ -139,3 +149,4 @@ export type Pagina<T> = {
   content: T[];
   page: { size: number; number: number; totalElements: number; totalPages: number };
 };
+

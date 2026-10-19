@@ -1,7 +1,7 @@
 import { HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { isDevMode } from '@angular/core';
 import { of } from 'rxjs';
-import { ClinicaResponse, ConvenioRequest, ConvenioResponse, SetorRequest, SetorResponse } from './modelos';
+import { ClinicaResponse, ConvenioRequest, ConvenioResponse, PacienteRequest, PacienteResponse, SetorRequest, SetorResponse } from './modelos';
 
 const CLINICAS: ClinicaResponse[] = [
   {
@@ -110,6 +110,12 @@ const CONVENIOS: ConvenioResponse[] = [
   },
 ];
 
+const PACIENTES: PacienteResponse[] = [
+  { idPaciente: 1, nomePaciente: 'Ana Clara Santos', cpfPaciente: '12345678901' },
+  { idPaciente: 2, nomePaciente: 'Bruno Oliveira', cpfPaciente: '98765432100' },
+  { idPaciente: 3, nomePaciente: 'Carla Souza', cpfPaciente: '45678912300' },
+];
+
 /**
  * Dados apenas de demonstração para as rotas /preview durante `ng serve`.
  * Em build de produção, todas as requisições seguem normalmente para o back-end.
@@ -170,6 +176,15 @@ export const previewInterceptor: HttpInterceptorFn = (request, next) => {
       statusConvenio: !url.endsWith('/reativar') && request.method !== 'DELETE',
     };
     return of(new HttpResponse({ status: 200, body: convenio }));
+  }
+
+  if (request.method === 'GET' && url === '/api/pacientes') {
+    return of(new HttpResponse({ status: 200, body: PACIENTES }));
+  }
+
+  if (request.method === 'POST' && url === '/api/pacientes') {
+    const dados = request.body as PacienteRequest;
+    return of(new HttpResponse({ status: 201, body: { idPaciente: 99, ...dados } satisfies PacienteResponse }));
   }
 
   return next(request);
