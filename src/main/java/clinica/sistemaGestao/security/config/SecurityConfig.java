@@ -3,6 +3,7 @@ package clinica.sistemaGestao.security.config;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -33,7 +34,7 @@ public class SecurityConfig {
 	private List<String> origensPermitidas;
 
 	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http) {
+	public SecurityFilterChain securityFilterChain(HttpSecurity http,OriginValidationFilter originValidationFilter) {
 
 		http.csrf(csrf -> csrf.disable())
 
@@ -45,11 +46,13 @@ public class SecurityConfig {
 						auth -> auth.requestMatchers("/api/auth/login").permitAll().anyRequest().authenticated())
 
 				.oauth2ResourceServer(
-						oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
+						oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
+				.addFilterAfter(originValidationFilter, org.springframework.web.filter.CorsFilter.class);
 		return http.build();
 	}
 
-	// libera o front-end (por padrão http://localhost:3000) a chamar a API pelo navegador
+	// libera o front-end (por padrão http://localhost:3000) a chamar a API pelo
+	// navegador
 	@Bean
 	public CorsConfigurationSource corsConfigurationSource() {
 
@@ -82,6 +85,14 @@ public class SecurityConfig {
 		return converter;
 	}
 
+	@Bean
+	public FilterRegistrationBean<OriginValidationFilter> originFilterRegistration(OriginValidationFilter filter) {
+
+		FilterRegistrationBean<OriginValidationFilter> registration = new FilterRegistrationBean<>(filter);
+		registration.setEnabled(false);
+		return registration;
+
+	}
 
 	@Bean
 	public AuthenticationManager authenticationManager(PasswordEncoder passwordEncoder) {
