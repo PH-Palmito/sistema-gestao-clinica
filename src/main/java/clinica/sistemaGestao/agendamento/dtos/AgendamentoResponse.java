@@ -2,7 +2,7 @@ package clinica.sistemaGestao.agendamento.dtos;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import clinica.sistemaGestao.entitys.Agendamento;
+import clinica.sistemaGestao.domain.entity.Agendamento;
 
 public record AgendamentoResponse(Long idAgendamento, LocalDate diaAgendamento, LocalTime horarioAgendamento,
     String status, Long idPaciente, String nomePaciente, Long idColaborador, String nomeColaborador) {

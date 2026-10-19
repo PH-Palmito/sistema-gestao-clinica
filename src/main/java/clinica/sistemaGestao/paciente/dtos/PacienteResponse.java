@@ -1,6 +1,6 @@
 package clinica.sistemaGestao.paciente.dtos;
 
-import clinica.sistemaGestao.entitys.Paciente;
+import clinica.sistemaGestao.domain.entity.Paciente;
 
 public record PacienteResponse(Long idPaciente, String nomePaciente, String cpfPaciente) {
     public static PacienteResponse from(Paciente paciente) {

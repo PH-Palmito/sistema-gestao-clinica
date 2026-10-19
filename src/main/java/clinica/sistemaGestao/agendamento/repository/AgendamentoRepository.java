@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
-import clinica.sistemaGestao.entitys.Agendamento;
+import clinica.sistemaGestao.domain.entity.Agendamento;
 
 public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> {
     List<Agendamento> findByDiaAgendamentoOrderByHorarioAgendamento(LocalDate diaAgendamento);

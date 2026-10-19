@@ -7,8 +7,8 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import clinica.sistemaGestao.agendamento.dtos.*;
 import clinica.sistemaGestao.agendamento.repository.*;
-import clinica.sistemaGestao.entitys.*;
-import clinica.sistemaGestao.exception.RecursoNaoEncontradoException;
+import clinica.sistemaGestao.domain.entity.*;
+import clinica.sistemaGestao.shared.exception.RecursoNaoEncontradoException;
 import clinica.sistemaGestao.paciente.service.PacienteService;
 import clinica.sistemaGestao.security.annotation.ExigirPerfil;
 import clinica.sistemaGestao.security.annotation.PerfilNome;
@@ -30,7 +30,7 @@ public class AgendamentoService {
     public AgendamentoResponse criar(AgendamentoRequest dto) {
         if (LocalDateTime.of(dto.diaAgendamento(), dto.horarioAgendamento()).isBefore(LocalDateTime.now()))
             throw new IllegalArgumentException("ESCOLHA UMA DATA E HORÁRIO FUTUROS");
-        Usuario usuario = usuarioRepository.buscarParaAgendar(dto.idColaborador()).orElseThrow(() -> new RecursoNaoEncontradoException("COLABORADOR NÃO ENCONTRADO"));
+        Usuario usuario = usuarioRepository.findById(dto.idColaborador()).orElseThrow(() -> new RecursoNaoEncontradoException("COLABORADOR NÃO ENCONTRADO"));
         if (agendamentos.existsByColaborador_IdUsuarioAndDiaAgendamentoAndHorarioAgendamentoAndStatusAgendamento_NomeStatusNotIgnoreCase(dto.idColaborador(), dto.diaAgendamento(), dto.horarioAgendamento(), "CANCELADO"))
             throw new IllegalArgumentException("COLABORADOR JÁ POSSUI AGENDAMENTO NESSE HORÁRIO");
         if (!(usuario instanceof Colaborador colaborador)) throw new IllegalArgumentException("SELECIONE UM COLABORADOR DE SAÚDE");

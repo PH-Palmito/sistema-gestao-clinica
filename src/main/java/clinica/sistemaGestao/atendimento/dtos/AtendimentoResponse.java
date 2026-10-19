@@ -2,7 +2,7 @@ package clinica.sistemaGestao.atendimento.dtos;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import clinica.sistemaGestao.entitys.Atendimento;
+import clinica.sistemaGestao.domain.entity.Atendimento;
 
 public record AtendimentoResponse(Long idAtendimento, Long idAgendamento, String nomePaciente, String nomeColaborador,
     LocalDateTime inicioAtendimento, LocalTime horarioEncerramentoAtendimento, String sintomasAtendimento,
