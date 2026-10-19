@@ -43,4 +43,5 @@ export const ROTULO_ENTIDADE: Record<string, string> = {
   SETOR: "Setores",
   CONVENIO: "Convênios",
   USUARIO: "Usuários",
+  PACIENTE: "Pacientes",
 };

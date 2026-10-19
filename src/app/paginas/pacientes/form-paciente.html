@@ -2,16 +2,59 @@
   <fieldset>
     <legend class="float-left mb-4 w-full font-display text-lg font-semibold">Identificação</legend>
     <div class="clear-both grid gap-4 sm:grid-cols-6">
-      <app-campo class="sm:col-span-6" rotulo="Nome completo" [campo]="f.nomePaciente" autocomplete="name" />
-      <app-campo class="sm:col-span-3" rotulo="CPF" [campo]="f.cpfPaciente" modoTeclado="numeric" autocomplete="off" dica="Somente números" />
+      <app-campo
+        class="sm:col-span-6"
+        rotulo="Nome completo"
+        [campo]="f.nomePaciente"
+        autocompletar="name"
+      />
+      <app-campo
+        class="sm:col-span-3"
+        rotulo="CPF"
+        [campo]="f.cpfPaciente"
+        modoTeclado="numeric"
+        autocompletar="off"
+        dica="11 dígitos, com ou sem pontuação"
+      />
+      <app-campo
+        class="sm:col-span-3"
+        rotulo="Data de nascimento"
+        tipo="date"
+        [campo]="f.dataNascimentoPaciente"
+      />
+      <app-campo
+        class="sm:col-span-3"
+        rotulo="Telefone"
+        tipo="tel"
+        [campo]="f.telefonePaciente"
+        autocompletar="tel"
+        dica="Inclua o DDD"
+      />
+      <app-campo
+        class="sm:col-span-3"
+        rotulo="E-mail"
+        tipo="email"
+        [campo]="f.emailPaciente"
+        autocompletar="email"
+      />
     </div>
   </fieldset>
-  <p class="rounded-lg bg-pine-wash px-4 py-3 text-sm text-ink-soft">Ao cadastrar o paciente, o prontuário é criado automaticamente.</p>
-  <div class="sticky bottom-0 -mx-6 -mb-6 flex justify-end gap-2 border-t border-line bg-paper px-6 py-4">
+  <p class="rounded-lg bg-pine-wash px-4 py-3 text-sm text-ink-soft">
+    {{
+      paciente()
+        ? 'A edição preserva o prontuário e os agendamentos do paciente.'
+        : 'Ao cadastrar o paciente, o prontuário é criado automaticamente. Os dados de contato e nascimento são opcionais.'
+    }}
+  </p>
+  <div
+    class="sticky bottom-0 -mx-6 -mb-6 flex justify-end gap-2 border-t border-line bg-paper px-6 py-4"
+  >
     <button type="button" class="btn btn-secundario" (click)="cancelado.emit()">Cancelar</button>
     <button type="submit" class="btn btn-primario" [disabled]="salvando()">
-      @if (salvando()) { <app-icone nome="loader-circle" class="size-4 animate-spin" /> }
-      Cadastrar paciente
+      @if (salvando()) {
+        <app-icone nome="loader-circle" class="size-4 animate-spin" />
+      }
+      {{ paciente() ? 'Salvar alterações' : 'Cadastrar paciente' }}
     </button>
   </div>
 </form>

@@ -1,19 +1,31 @@
 # Gestão Clínica — Front-end
 
+## Pacientes integrado à agenda e ao atendimento
+
+A rota `/pacientes` oferece cadastro, busca por nome/CPF, filtro de ativos/inativos, consulta dos dados, edição e inativação/reativação. Administradores e atendentes gerenciam; colaboradores apenas consultam. A rota verifica o perfil e as operações da API também validam as permissões.
+
+Esta implementação parte de `feature/agendamento-atendimento` e reaproveita a tela inicial de `feature/pacientes`. Precisa do backend de pacientes integrado da branch `codex/pacientes-integrados`, baseada na mesma feature de agenda, para os novos GET por ID, PUT, DELETE e PATCH. O endereço `/api/pacientes` e o POST com apenas nome/CPF foram preservados.
+
+Nascimento, telefone e e-mail são opcionais. Um novo paciente gera um único prontuário. Editar ou inativar preserva os vínculos; pacientes inativos deixam de aparecer para novos agendamentos, e a API rejeita novas reservas para eles. Consultas já agendadas continuam preservadas.
+
+Para conferir a interface sem backend: `npm start`, depois `/preview/pacientes`. Essa prévia usa dados fictícios locais, funciona apenas em desenvolvimento e não altera o banco. A tela real continua protegida em `/pacientes`.
+
+Verificação: `npm run build` e `npm test -- --watch=false`. Há testes de formulário, permissões de rota e integração dos componentes com os contratos HTTP de consulta/inativação/reativação.
+
 Painel administrativo do sistema de gestão clínica, feito em **Angular**. O back-end (Spring Boot) fica em
 [TEDUND1BESNOTT1GR4_BACK](https://github.com/DanielTambon/TEDUND1BESNOTT1GR4_BACK).
 
 ## Tecnologias
 
-| O quê | Para quê |
-| --- | --- |
+| O quê                                          | Para quê                                                 |
+| ---------------------------------------------- | -------------------------------------------------------- |
 | [Angular 22](https://angular.dev) + TypeScript | Framework (componentes standalone, signals, sem zone.js) |
-| Angular Router | Rotas com lazy loading e guards de autenticação |
-| HttpClient + `httpResource` | Chamadas ao back com interceptor que envia o JWT |
-| Signal Forms (`@angular/forms/signals`) | Formulários e validação (mesmas regras do back) |
-| Tailwind CSS 4 | Estilos (tokens de cor em `src/styles.css`) |
-| `animate.enter` / `animate.leave` | Animações nativas do Angular com CSS |
-| Ícones Lucide | Desenhos SVG em `src/app/shared/icones.ts` |
+| Angular Router                                 | Rotas com lazy loading e guards de autenticação          |
+| HttpClient + `httpResource`                    | Chamadas ao back com interceptor que envia o JWT         |
+| Signal Forms (`@angular/forms/signals`)        | Formulários e validação (mesmas regras do back)          |
+| Tailwind CSS 4                                 | Estilos (tokens de cor em `src/styles.css`)              |
+| `animate.enter` / `animate.leave`              | Animações nativas do Angular com CSS                     |
+| Ícones Lucide                                  | Desenhos SVG em `src/app/shared/icones.ts`               |
 
 ## Como rodar
 

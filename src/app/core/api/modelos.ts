@@ -1,7 +1,7 @@
 // Tipos espelhando os DTOs do back-end (pacotes */dtos no repositório BACK).
 // Datas LocalDate chegam como "yyyy-MM-dd" e LocalDateTime como ISO sem fuso.
 
-export type PerfilNome = "ADMINISTRADOR" | "COLABORADOR" | "ATENDENTE";
+export type PerfilNome = 'ADMINISTRADOR' | 'COLABORADOR' | 'ATENDENTE';
 
 // ---------- Auth ----------
 export type LoginRequest = { cpf: string; senha: string };
@@ -28,7 +28,6 @@ export type ClinicaRequest = {
   diretorTecnicoClinica: string | null;
   crmDiretorTecnicoClinica: string | null;
 };
-
 
 export type ClinicaResponse = { [K in keyof ClinicaRequest]: ClinicaRequest[K] | null } & {
   idClinica: number;
@@ -97,14 +96,19 @@ export type ConvenioResponse = ConvenioRequest & {
 export type PacienteRequest = {
   nomePaciente: string;
   cpfPaciente: string;
+  dataNascimentoPaciente: string | null;
+  telefonePaciente: string | null;
+  emailPaciente: string | null;
 };
 
 export type PacienteResponse = PacienteRequest & {
   idPaciente: number;
+  dataCadastroPaciente: string | null;
+  statusPaciente: boolean;
 };
 
 // ---------- Log administrativo (/api/admin/logs) ----------
-export type AcaoAdministrativa = "CRIACAO" | "ATUALIZACAO" | "INATIVACAO" | "REATIVACAO";
+export type AcaoAdministrativa = 'CRIACAO' | 'ATUALIZACAO' | 'INATIVACAO' | 'REATIVACAO';
 
 export type LogAdministrativoResponse = {
   idLog: number;
@@ -138,15 +142,38 @@ export type RelatorioLogsResumo = {
   porUsuario: Record<string, number>;
 };
 
-
-export type UsuarioResumo = { idUsuario: number; nomeUsuario: string; cpfUsuario: string; perfis: string[] };
-export type AgendamentoRequest = { idPaciente: number; idColaborador: number; diaAgendamento: string; horarioAgendamento: string };
-export type AgendamentoResponse = AgendamentoRequest & { idAgendamento: number; status: string; nomePaciente: string; nomeColaborador: string };
-export type AtendimentoResponse = { idAtendimento: number; idAgendamento: number; nomePaciente: string; nomeColaborador: string; inicioAtendimento: string; horarioEncerramentoAtendimento: string | null; sintomasAtendimento: string; diagnosticoColaboradorAtendimento: string; statusAtendimento: boolean };
+export type UsuarioResumo = {
+  idUsuario: number;
+  nomeUsuario: string;
+  cpfUsuario: string;
+  perfis: string[];
+};
+export type AgendamentoRequest = {
+  idPaciente: number;
+  idColaborador: number;
+  diaAgendamento: string;
+  horarioAgendamento: string;
+};
+export type AgendamentoResponse = AgendamentoRequest & {
+  idAgendamento: number;
+  status: string;
+  nomePaciente: string;
+  nomeColaborador: string;
+};
+export type AtendimentoResponse = {
+  idAtendimento: number;
+  idAgendamento: number;
+  nomePaciente: string;
+  nomeColaborador: string;
+  inicioAtendimento: string;
+  horarioEncerramentoAtendimento: string | null;
+  sintomasAtendimento: string;
+  diagnosticoColaboradorAtendimento: string;
+  statusAtendimento: boolean;
+};
 
 // Formato do PagedModel do Spring (resposta paginada).
 export type Pagina<T> = {
   content: T[];
   page: { size: number; number: number; totalElements: number; totalPages: number };
 };
-

@@ -22,7 +22,10 @@ export class Agendamentos {
   );
   protected readonly salvando = signal(false);
   protected readonly dia = signal(new Date().toLocaleDateString('en-CA'));
-  protected readonly pacientes = httpResource<PacienteResponse[]>(() => '/api/pacientes');
+  protected readonly pacientes = httpResource<PacienteResponse[]>(() => ({
+    url: '/api/pacientes',
+    params: { ativo: true },
+  }));
   protected readonly colaboradores = httpResource<UsuarioResumo[]>(() =>
     this.podeAgendar() ? '/api/agendamentos/profissionais' : undefined,
   );

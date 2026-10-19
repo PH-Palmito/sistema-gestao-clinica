@@ -33,6 +33,12 @@ describe('formulário de setores', () => {
         idUsuarioResponsavel: null,
         nomeUsuarioResponsavel: null,
       }),
-    ).toEqual({ nomeSetor: 'Triagem', emailSetor: '', telefoneSetor: '', idClinica: '8', idUsuarioResponsavel: '' });
+    ).toEqual({
+      nomeSetor: 'Triagem',
+      emailSetor: '',
+      telefoneSetor: '',
+      idClinica: '8',
+      idUsuarioResponsavel: '',
+    });
   });
 });

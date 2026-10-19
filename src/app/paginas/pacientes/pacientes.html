@@ -1,52 +1,217 @@
-<app-cabecalho-pagina titulo="Pacientes" descricao="Cadastre pacientes e consulte os prontuários vinculados.">
-  <button type="button" class="btn btn-primario" (click)="formAberto.set(true)">
-    <app-icone nome="plus" class="size-4" /> Novo paciente
-  </button>
+<app-cabecalho-pagina
+  titulo="Pacientes"
+  descricao="Gerencie os dados dos pacientes e mantenha a continuidade do cuidado."
+>
+  @if (podeGerenciar()) {
+    <button type="button" class="btn btn-primario" (click)="abrirForm()">
+      <app-icone nome="plus" class="size-4" /> Novo paciente
+    </button>
+  }
 </app-cabecalho-pagina>
 
 <div class="mb-6 flex flex-wrap items-center gap-3">
   <label class="relative min-w-64 flex-1">
     <span class="sr-only">Buscar paciente</span>
-    <app-icone nome="search" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft" />
-    <input class="campo pl-9" placeholder="Buscar por nome ou CPF" [value]="busca()" (input)="busca.set($any($event.target).value)" />
+    <app-icone
+      nome="search"
+      class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft"
+    />
+    <input
+      class="campo pl-9"
+      placeholder="Buscar por nome ou CPF"
+      [value]="busca()"
+      (input)="busca.set($any($event.target).value)"
+    />
+  </label>
+  <label
+    ><span class="sr-only">Status dos pacientes</span>
+    <select class="campo" [value]="filtro()" (change)="filtro.set($any($event.target).value)">
+      <option value="ativos">Pacientes ativos</option>
+      <option value="inativos">Pacientes inativos</option>
+      <option value="todos">Todos os pacientes</option>
+    </select>
   </label>
 </div>
 
 @if (erro(); as mensagem) {
-  <p class="rounded-lg bg-danger-wash px-4 py-3 text-sm text-danger">{{ mensagem }}</p>
-} @else if (lista.isLoading() && !lista.hasValue()) {
+  <div class="rounded-lg bg-danger-wash p-4 text-danger" role="alert">
+    <p>{{ mensagem }}</p>
+    <button class="btn btn-secundario mt-3" type="button" (click)="lista.reload()">
+      Tentar novamente
+    </button>
+  </div>
+} @else if (lista.isLoading()) {
   <div class="space-y-2" aria-label="Carregando pacientes">
-    @for (i of [1, 2, 3, 4]; track i) { <div class="h-16 animate-pulse rounded-xl bg-pine-wash/60"></div> }
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="h-16 animate-pulse rounded-xl bg-pine-wash/60"></div>
+    }
   </div>
 } @else if (pacientes().length === 0) {
-  @if (busca().trim()) {
-    <app-estado-vazio titulo="Nenhum paciente encontrado" [texto]="'Nada corresponde a &quot;' + busca() + '&quot;. Tente outro termo.'" />
-  } @else {
-    <app-estado-vazio titulo="Nenhum paciente cadastrado" texto="Cadastre o primeiro paciente para iniciar o agendamento e o atendimento clínico.">
-      <button type="button" class="btn btn-primario" (click)="formAberto.set(true)">Cadastrar paciente</button>
-    </app-estado-vazio>
-  }
+  <app-estado-vazio
+    titulo="Nenhum paciente encontrado"
+    texto="Confira a busca ou altere o filtro de status para encontrar outros pacientes."
+  >
+    @if (podeGerenciar()) {
+      <button type="button" class="btn btn-primario" (click)="abrirForm()">
+        Cadastrar paciente
+      </button>
+    }
+  </app-estado-vazio>
 } @else {
   <div class="overflow-x-auto rounded-2xl border border-line bg-surface">
-    <table class="w-full min-w-[560px] text-left text-sm">
-      <thead class="border-b border-line text-ink-soft"><tr>
-        <th class="px-5 py-3 font-normal">Paciente</th>
-        <th class="px-5 py-3 font-normal">CPF</th>
-        <th class="px-5 py-3 font-normal">Prontuário</th>
-      </tr></thead>
+    <table class="w-full min-w-[780px] text-left text-sm">
+      <thead class="border-b border-line text-ink-soft">
+        <tr>
+          <th class="px-5 py-3 font-normal">Paciente</th>
+          <th class="px-5 py-3 font-normal">CPF</th>
+          <th class="px-5 py-3 font-normal">Contato</th>
+          <th class="px-5 py-3 font-normal">Status</th>
+          <th class="px-5 py-3 font-normal">Ações</th>
+        </tr>
+      </thead>
       <tbody>
         @for (paciente of pacientes(); track paciente.idPaciente) {
           <tr class="border-b border-line last:border-b-0" animate.enter="anim-surgir">
             <td class="px-5 py-4 font-bold">{{ paciente.nomePaciente }}</td>
-            <td class="px-5 py-4">{{ formatarCpf(paciente.cpfPaciente) }}</td>
-            <td class="px-5 py-4 text-ink-soft">Criado automaticamente</td>
+            <td class="whitespace-nowrap px-5 py-4">{{ formatarCpf(paciente.cpfPaciente) }}</td>
+            <td class="px-5 py-4 text-ink-soft">
+              {{ paciente.telefonePaciente || paciente.emailPaciente || 'Não informado' }}
+            </td>
+            <td class="px-5 py-4">
+              <app-status
+                [ativo]="paciente.statusPaciente"
+                rotuloAtivo="Ativo"
+                rotuloInativo="Inativo"
+              />
+            </td>
+            <td class="px-5 py-4">
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  class="btn btn-secundario"
+                  [disabled]="carregandoDetalhe() !== null"
+                  (click)="consultar(paciente.idPaciente)"
+                  [attr.aria-label]="'Ver dados de ' + paciente.nomePaciente"
+                >
+                  Ver dados
+                </button>
+                @if (podeGerenciar()) {
+                  <button
+                    type="button"
+                    class="btn btn-secundario"
+                    (click)="abrirForm(paciente)"
+                    [attr.aria-label]="'Editar ' + paciente.nomePaciente"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-fantasma"
+                    (click)="confirmando.set(paciente)"
+                    [attr.aria-label]="
+                      (paciente.statusPaciente ? 'Inativar ' : 'Reativar ') + paciente.nomePaciente
+                    "
+                  >
+                    {{ paciente.statusPaciente ? 'Inativar' : 'Reativar' }}
+                  </button>
+                }
+              </div>
+            </td>
           </tr>
         }
       </tbody>
     </table>
   </div>
+  <p class="mt-3 text-sm text-ink-soft">
+    {{ pacientes().length }}
+    {{ pacientes().length === 1 ? 'paciente encontrado' : 'pacientes encontrados' }}
+  </p>
 }
 
-<app-gaveta [aberto]="formAberto()" titulo="Novo paciente" descricao="Os campos obrigatórios estão indicados." (fechar)="formAberto.set(false)">
-  <app-form-paciente (salvo)="aoSalvar()" (cancelado)="formAberto.set(false)" />
+<app-gaveta
+  [aberto]="formAberto()"
+  [titulo]="emEdicao() ? 'Editar paciente' : 'Novo paciente'"
+  descricao="Os campos obrigatórios estão indicados."
+  (fechar)="formAberto.set(false)"
+>
+  @if (formAberto()) {
+    <app-form-paciente
+      [paciente]="emEdicao()"
+      (salvo)="aoSalvar()"
+      (cancelado)="formAberto.set(false)"
+    />
+  }
+</app-gaveta>
+
+<app-gaveta [aberto]="detalhe() !== null" titulo="Dados do paciente" (fechar)="detalhe.set(null)">
+  @if (detalhe(); as p) {
+    <h3 class="font-display text-2xl font-semibold">{{ p.nomePaciente }}</h3>
+    <div class="my-4">
+      <app-status [ativo]="p.statusPaciente" rotuloAtivo="Ativo" rotuloInativo="Inativo" />
+    </div>
+    <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div>
+        <dt class="text-sm text-ink-soft">CPF</dt>
+        <dd class="mt-1 font-medium">{{ formatarCpf(p.cpfPaciente) }}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-ink-soft">Nascimento</dt>
+        <dd class="mt-1 font-medium">
+          {{ p.dataNascimentoPaciente ? formatarData(p.dataNascimentoPaciente) : 'Não informado' }}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-sm text-ink-soft">Telefone</dt>
+        <dd class="mt-1 font-medium">{{ p.telefonePaciente || 'Não informado' }}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-ink-soft">E-mail</dt>
+        <dd class="mt-1 break-all font-medium">{{ p.emailPaciente || 'Não informado' }}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-ink-soft">Cadastro</dt>
+        <dd class="mt-1 font-medium">
+          {{ p.dataCadastroPaciente ? formatarData(p.dataCadastroPaciente) : 'Não informado' }}
+        </dd>
+      </div>
+    </dl>
+    <p class="mt-6 rounded-lg bg-pine-wash p-4 text-sm text-ink-soft">
+      Os agendamentos e atendimentos permanecem vinculados ao mesmo paciente e prontuário.
+    </p>
+  }
+</app-gaveta>
+
+<app-gaveta
+  [aberto]="confirmando() !== null"
+  [titulo]="confirmando()?.statusPaciente ? 'Inativar paciente' : 'Reativar paciente'"
+  largura="sm"
+  (fechar)="confirmando.set(null)"
+>
+  @if (confirmando(); as p) {
+    <p class="font-medium">{{ p.nomePaciente }}</p>
+    <p class="mt-4 text-sm text-ink-soft">
+      {{
+        p.statusPaciente
+          ? 'O paciente deixará de receber novos agendamentos. Prontuário, consultas e agendamentos existentes serão preservados.'
+          : 'O paciente voltará a aparecer na seleção de pacientes para novos agendamentos.'
+      }}
+    </p>
+    <div class="mt-6 flex justify-end gap-2">
+      <button
+        type="button"
+        class="btn btn-secundario"
+        [disabled]="alterandoStatus()"
+        (click)="confirmando.set(null)"
+      >
+        Cancelar</button
+      ><button
+        type="button"
+        class="btn btn-primario"
+        [disabled]="alterandoStatus()"
+        (click)="confirmarStatus()"
+      >
+        {{ alterandoStatus() ? 'Salvando…' : 'Confirmar' }}
+      </button>
+    </div>
+  }
 </app-gaveta>
