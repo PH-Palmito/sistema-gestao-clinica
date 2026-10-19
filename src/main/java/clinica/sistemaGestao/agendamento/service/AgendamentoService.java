@@ -36,7 +36,7 @@ public class AgendamentoService {
         if (!(usuario instanceof Colaborador colaborador)) throw new IllegalArgumentException("SELECIONE UM COLABORADOR DE SAÚDE");
         if (!Boolean.TRUE.equals(colaborador.getStatusUsuario())) throw new IllegalArgumentException("COLABORADOR INATIVO");
         Agendamento a = new Agendamento();
-        a.setPaciente(pacientes.obter(dto.idPaciente()));
+        a.setPaciente(pacientes.obterAtivo(dto.idPaciente()));
         a.setColaborador(colaborador);
         a.setDiaAgendamento(dto.diaAgendamento());
         a.setHorarioAgendamento(dto.horarioAgendamento());
@@ -46,6 +46,7 @@ public class AgendamentoService {
     }
 
     @ExigirPerfil({PerfilNome.ADMINISTRADOR, PerfilNome.ATENDENTE, PerfilNome.COLABORADOR})
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public List<AgendamentoResponse> listar(LocalDate dia) {
         List<Agendamento> lista = dia == null ? agendamentos.findAll() : agendamentos.findByDiaAgendamentoOrderByHorarioAgendamento(dia);
         Usuario logado = usuarioAutenticado.obterUsuario();
