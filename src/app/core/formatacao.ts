@@ -48,6 +48,7 @@ export const ROTULO_ENTIDADE: Record<string, string> = {
   PRONTUARIO: "Prontuários",
   ESCALA_TRABALHO: "Escalas de trabalho",
   ORIENTACAO_ENFERMAGEM: "Orientações de enfermagem",
+  MEDICAMENTO: "Medicamentos",
 };
 
 // Singular: usado em cada linha do Histórico.
@@ -60,7 +61,16 @@ export const ROTULO_ENTIDADE_ITEM: Record<string, string> = {
   PRONTUARIO: "Prontuário",
   ESCALA_TRABALHO: "Escala de trabalho",
   ORIENTACAO_ENFERMAGEM: "Orientação de enfermagem",
+  MEDICAMENTO: "Medicamento",
 };
+
+/** Nome legível de uma entidade do log; entidades novas do back viram "Movimentacao estoque" em vez do código. */
+export function rotuloEntidade(chave: string, plural = false): string {
+  const conhecido = (plural ? ROTULO_ENTIDADE : ROTULO_ENTIDADE_ITEM)[chave];
+  if (conhecido) return conhecido;
+  const texto = chave.toLowerCase().replace(/_/g, " ");
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
 
 export const ROTULO_PERFIL: Record<string, string> = {
   ADMINISTRADOR: "Administrador",

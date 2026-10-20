@@ -6,6 +6,7 @@ import {
   ROTULO_ACAO,
   ROTULO_ENTIDADE_ITEM,
   formatarCpf,
+  rotuloEntidade,
   formatarDataHora,
   somenteDigitos,
 } from '../../core/formatacao';
@@ -27,7 +28,7 @@ export class Logs {
   protected readonly acoes = Object.entries(ROTULO_ACAO).map(([valor, rotulo]) => ({ valor, rotulo }));
   protected readonly entidades = Object.entries(ROTULO_ENTIDADE_ITEM).map(([valor, rotulo]) => ({ valor, rotulo }));
   protected readonly rotuloAcao = ROTULO_ACAO;
-  protected readonly rotuloEntidade = ROTULO_ENTIDADE_ITEM;
+  protected readonly rotuloEntidade = rotuloEntidade;
   protected readonly formatarCpf = formatarCpf;
   protected readonly formatarDataHora = formatarDataHora;
   protected readonly corAcao: Record<string, string> = {
