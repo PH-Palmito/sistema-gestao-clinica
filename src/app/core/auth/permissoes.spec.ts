@@ -3,7 +3,7 @@ import { decodificarToken } from './sessao';
 
 describe('permissões centralizadas', () => {
   it('telas administrativas só para ADMINISTRADOR', () => {
-    for (const tela of ['painel', 'clinicas', 'setores', 'convenios', 'logs', 'usuarios']) {
+    for (const tela of ['painel', 'clinicas', 'setores', 'convenios', 'medicamentos', 'logs', 'usuarios']) {
       expect(podeAbrir(['ADMINISTRADOR'], tela)).toBe(true);
       expect(podeAbrir(['ATENDENTE'], tela)).toBe(false);
       expect(podeAbrir(['COLABORADOR'], tela)).toBe(false);

@@ -21,6 +21,7 @@ export const TELAS = {
   convenios: ['ADMINISTRADOR'],
   logs: ['ADMINISTRADOR'],
   usuarios: ['ADMINISTRADOR'],
+  medicamentos: ['ADMINISTRADOR'], // gestão do estoque; os demais perfis só listam pela API
   agendamentos: TODOS, // colaborador vê só a própria agenda (o back filtra)
   atendimentos: ['ADMINISTRADOR', 'COLABORADOR'],
   pacientes: TODOS,

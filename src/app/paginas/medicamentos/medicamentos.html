@@ -1,0 +1,184 @@
+<app-cabecalho-pagina
+  titulo="Medicamentos"
+  descricao="Gerencie o catálogo e o estoque disponível para a clínica."
+  ><button class="btn btn-primario" type="button" (click)="abrirNovo()">
+    <app-icone nome="plus" class="size-4" /> Novo medicamento
+  </button></app-cabecalho-pagina
+>
+<div class="mb-6 flex flex-wrap items-center gap-3">
+  <input
+    class="campo min-w-64 flex-1"
+    aria-label="Buscar medicamento"
+    placeholder="Buscar por nome, dosagem ou fabricante"
+    [value]="busca()"
+    (input)="busca.set($any($event.target).value)"
+  />
+  <div
+    role="group"
+    aria-label="Filtrar por status"
+    class="flex rounded-lg border border-line bg-surface p-1"
+  >
+    @for (f of ['todas', 'ativas', 'inativas']; track f) {
+      <button
+        class="rounded-md px-3 py-1.5 text-sm"
+        type="button"
+        [class]="filtro() === f ? 'bg-pine font-bold text-on-pine' : 'text-ink-soft'"
+        (click)="filtro.set($any(f))"
+      >
+        {{ f[0].toUpperCase() + f.slice(1) }}
+      </button>
+    }
+  </div>
+</div>
+@if (erro(); as mensagem) {
+  <p class="rounded-lg bg-danger-wash p-4 text-danger">{{ mensagem }}</p>
+} @else if (lista.isLoading() && !lista.hasValue()) {
+  <div class="space-y-2">
+    @for (i of [1, 2, 3]; track i) {
+      <div class="h-16 animate-pulse rounded-xl bg-pine-wash/60"></div>
+    }
+  </div>
+} @else if (medicamentos().length === 0) {
+  <app-estado-vazio
+    titulo="Nenhum medicamento encontrado"
+    texto="Cadastre o primeiro medicamento ou ajuste a busca."
+  />
+} @else {
+  <div class="overflow-x-auto rounded-2xl border border-line bg-surface">
+    <table class="w-full min-w-[850px] text-left text-sm">
+      <thead class="border-b border-line text-ink-soft">
+        <tr>
+          <th class="px-5 py-3 font-normal">Medicamento</th>
+          <th class="px-5 py-3 font-normal">Dosagem</th>
+          <th class="px-5 py-3 font-normal">Validade</th>
+          <th class="px-5 py-3 font-normal">Estoque</th>
+          <th class="px-5 py-3 font-normal">Status</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of medicamentos(); track m.idMedicamento) {
+          <tr class="border-b border-line last:border-0">
+            <td class="px-5 py-4">
+              <p class="font-bold">{{ m.nomeMedicamento }}</p>
+              <p class="text-ink-soft">{{ m.fabricanteMedicamento }}</p>
+            </td>
+            <td class="px-5 py-4">{{ m.dosagemMedicamento }}</td>
+            <td class="px-5 py-4">{{ formatarData(m.validadeMedicamento) }}</td>
+            <td class="px-5 py-4 font-bold">{{ m.estoqueMedicamento }}</td>
+            <td class="px-5 py-4"><app-status [ativo]="m.statusMedicamento" /></td>
+            <td class="px-5 py-4">
+              <div class="flex justify-end gap-1">
+                <button class="btn btn-secundario" type="button" (click)="abrirEstoque(m)">
+                  Movimentar estoque</button
+                ><button
+                  class="btn btn-fantasma"
+                  type="button"
+                  [attr.aria-label]="
+                    m.statusMedicamento
+                      ? 'Inativar ' + m.nomeMedicamento
+                      : 'Reativar ' + m.nomeMedicamento
+                  "
+                  (click)="alterarStatus(m)"
+                >
+                  <app-icone [nome]="m.statusMedicamento ? 'power' : 'rotate-ccw'" class="size-4" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+<app-gaveta
+  [aberto]="formAberto()"
+  titulo="Novo medicamento"
+  descricao="Informe os dados do medicamento e o estoque inicial."
+  (fechar)="formAberto.set(false)"
+  ><form class="space-y-4" (submit)="salvar(); $event.preventDefault()">
+    <label class="block text-sm font-medium"
+      >Nome<input
+        class="campo mt-1"
+        required
+        [value]="nome()"
+        (input)="nome.set($any($event.target).value)" /></label
+    ><label class="block text-sm font-medium"
+      >Dosagem<input
+        class="campo mt-1"
+        required
+        [value]="dosagem()"
+        (input)="dosagem.set($any($event.target).value)" /></label
+    ><label class="block text-sm font-medium"
+      >Fabricante<input
+        class="campo mt-1"
+        required
+        [value]="fabricante()"
+        (input)="fabricante.set($any($event.target).value)" /></label
+    ><label class="block text-sm font-medium"
+      >Validade<input
+        class="campo mt-1"
+        type="date"
+        required
+        [value]="validade()"
+        (input)="validade.set($any($event.target).value)" /></label
+    ><label class="block text-sm font-medium"
+      >Estoque inicial<input
+        class="campo mt-1"
+        type="number"
+        min="0"
+        required
+        [value]="estoque()"
+        (input)="estoque.set(+$any($event.target).value)"
+    /></label>
+    <div class="flex justify-end gap-2">
+      <button type="button" class="btn btn-secundario" (click)="formAberto.set(false)">
+        Cancelar</button
+      ><button type="submit" class="btn btn-primario" [disabled]="salvando()">
+        Cadastrar medicamento
+      </button>
+    </div>
+  </form></app-gaveta
+>
+<app-gaveta
+  largura="sm"
+  [aberto]="estoqueAberto() !== null"
+  titulo="Movimentar estoque"
+  (fechar)="estoqueAberto.set(null)"
+>
+  @if (estoqueAberto(); as m) {
+    <p class="font-bold">{{ m.nomeMedicamento }} — saldo atual {{ m.estoqueMedicamento }}</p>
+    <div class="mt-5 space-y-4">
+      <label class="block text-sm font-medium"
+        >Tipo<select
+          class="campo mt-1"
+          [value]="modoMovimento()"
+          (change)="modoMovimento.set($any($event.target).value)"
+        >
+          <option value="ENTRADA">Entrada</option>
+          <option value="SAIDA">Saída</option>
+        </select></label
+      ><label class="block text-sm font-medium"
+        >Quantidade<input
+          class="campo mt-1"
+          type="number"
+          min="1"
+          [value]="quantidade()"
+          (input)="quantidade.set(+$any($event.target).value)" /></label
+      ><label class="block text-sm font-medium"
+        >Observação<textarea
+          class="campo mt-1"
+          [value]="observacao()"
+          (input)="observacao.set($any($event.target).value)"
+        ></textarea></label
+      ><button
+        type="button"
+        class="btn btn-primario w-full"
+        [disabled]="salvando()"
+        (click)="movimentar()"
+      >
+        Salvar movimentação
+      </button>
+    </div>
+  }
+</app-gaveta>

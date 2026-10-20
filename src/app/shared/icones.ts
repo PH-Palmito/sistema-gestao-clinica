@@ -35,6 +35,7 @@ export const ICONES = {
   'filter': [["path",{"d":"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"}]],
   'chevron-left': [["path",{"d":"m15 18-6-6 6-6"}]],
   'chevron-right': [["path",{"d":"m9 18 6-6-6-6"}]],
+  'pill': [["path",{"d":"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"}],["path",{"d":"m8.5 8.5 7 7"}]],
 } satisfies Record<string, NoIcone[]>;
 
 export type NomeIcone = keyof typeof ICONES;
