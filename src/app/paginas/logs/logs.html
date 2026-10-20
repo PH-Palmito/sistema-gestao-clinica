@@ -1,0 +1,145 @@
+<app-cabecalho-pagina
+  titulo="Histórico"
+  descricao="Acompanhe as alterações administrativas feitas na clínica."
+/>
+
+<form
+  class="rounded-2xl border border-line bg-surface p-5"
+  (submit)="aplicar(); $event.preventDefault()"
+>
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <label class="text-sm font-medium"
+      >De<input
+        class="campo mt-1"
+        type="date"
+        aria-label="Data inicial"
+        [value]="inicio"
+        (input)="inicio = $any($event.target).value"
+    /></label>
+    <label class="text-sm font-medium"
+      >Até<input
+        class="campo mt-1"
+        type="date"
+        aria-label="Data final"
+        [value]="fim"
+        (input)="fim = $any($event.target).value"
+    /></label>
+    <label class="text-sm font-medium"
+      >Ação<select
+        class="campo mt-1"
+        aria-label="Ação"
+        [value]="acao"
+        (change)="acao = $any($event.target).value"
+      >
+        <option value="">Todas as ações</option>
+        @for (item of acoes; track item) {
+          <option [value]="item">{{ rotuloAcao[item] }}</option>
+        }
+      </select></label
+    >
+    <label class="text-sm font-medium"
+      >Área<select
+        class="campo mt-1"
+        aria-label="Área"
+        [value]="entidade"
+        (change)="entidade = $any($event.target).value"
+      >
+        <option value="">Todas as áreas</option>
+        @for (item of entidades; track item) {
+          <option [value]="item">{{ rotuloEntidade[item] }}</option>
+        }
+      </select></label
+    >
+    <label class="text-sm font-medium"
+      >CPF de quem fez<input
+        class="campo mt-1"
+        inputmode="numeric"
+        maxlength="14"
+        aria-label="CPF de quem fez"
+        placeholder="Somente números"
+        [value]="cpfUsuario"
+        (input)="cpfUsuario = $any($event.target).value"
+    /></label>
+  </div>
+  <div class="mt-4 flex flex-wrap gap-2">
+    <button type="submit" class="btn btn-primario">Filtrar</button
+    ><button type="button" class="btn btn-secundario" (click)="limpar()">Limpar filtros</button>
+  </div>
+</form>
+
+@if (erro(); as mensagem) {
+  <div class="mt-6 rounded-lg bg-danger-wash p-4 text-danger" role="alert">
+    <p>{{ mensagem }}</p>
+    <button class="btn btn-secundario mt-3" type="button" (click)="logs.reload()">
+      Tentar novamente
+    </button>
+  </div>
+} @else if (logs.isLoading() && !logs.hasValue()) {
+  <div class="mt-6 space-y-2" aria-label="Carregando histórico">
+    @for (item of [1, 2, 3, 4]; track item) {
+      <div class="h-16 animate-pulse rounded-xl bg-pine-wash/60"></div>
+    }
+  </div>
+} @else if (logs.hasValue() && logs.value().content.length === 0) {
+  <app-estado-vazio
+    class="mt-6"
+    titulo="Nenhuma alteração encontrada"
+    texto="Ajuste os filtros ou aguarde novas alterações administrativas."
+  />
+} @else if (logs.hasValue()) {
+  <div class="mt-6 overflow-x-auto rounded-2xl border border-line bg-surface">
+    <table class="w-full min-w-[900px] text-left text-sm">
+      <thead class="border-b border-line text-ink-soft">
+        <tr>
+          <th class="px-5 py-3 font-normal">Data e hora</th>
+          <th class="px-5 py-3 font-normal">Ação</th>
+          <th class="px-5 py-3 font-normal">Área</th>
+          <th class="px-5 py-3 font-normal">Descrição</th>
+          <th class="px-5 py-3 font-normal">Responsável</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (log of logs.value().content; track log.idLog) {
+          <tr class="border-b border-line last:border-0">
+            <td class="whitespace-nowrap px-5 py-4">{{ formatarDataHora(log.dataHoraLog) }}</td>
+            <td class="px-5 py-4">
+              <span class="rounded-full bg-pine-wash px-2.5 py-1 text-xs font-bold text-pine">{{
+                rotuloAcao[log.acaoLog]
+              }}</span>
+            </td>
+            <td class="px-5 py-4">{{ rotuloEntidade[log.entidadeLog] ?? log.entidadeLog }}</td>
+            <td class="max-w-md px-5 py-4">{{ log.descricaoLog }}</td>
+            <td class="px-5 py-4">
+              <p class="font-bold">{{ log.nomeUsuarioExecutante }}</p>
+              <p class="text-ink-soft">{{ formatarCpf(log.cpfUsuarioExecutante) }}</p>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-soft">
+    <span
+      >{{ logs.value().page.totalElements }}
+      {{ logs.value().page.totalElements === 1 ? 'registro' : 'registros' }}</span
+    >
+    <div class="flex items-center gap-2">
+      <button
+        class="btn btn-secundario"
+        type="button"
+        [disabled]="pagina() === 0"
+        (click)="mudarPagina(-1)"
+      >
+        Anterior</button
+      ><span>Página {{ logs.value().page.number + 1 }} de {{ logs.value().page.totalPages }}</span
+      ><button
+        class="btn btn-secundario"
+        type="button"
+        [disabled]="pagina() + 1 >= logs.value().page.totalPages"
+        (click)="mudarPagina(1)"
+      >
+        Próxima
+      </button>
+    </div>
+  </div>
+}

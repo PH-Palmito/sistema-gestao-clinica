@@ -79,6 +79,7 @@ export const routes: Routes = [
       },
       {
         path: 'logs',
+        canActivate: [perfisGuard('ADMINISTRADOR')],
         title: 'Histórico | Gestão Clínica',
         loadComponent: () => import('./paginas/logs/logs').then((m) => m.Logs),
       },
