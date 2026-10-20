@@ -7,6 +7,7 @@ const CLINICAS: ClinicaResponse[] = [
   {
     idClinica: 1,
     razaoSocial: 'Clínica Escola UCSAL',
+    nomeFantasia: 'Clínica Escola UCSAL',
     cnpj: '12345678000190',
     ruaClinica: 'Rua Exemplo',
     bairroClinica: 'Federação',
@@ -26,6 +27,7 @@ const CLINICAS: ClinicaResponse[] = [
     crmDiretorTecnicoClinica: null,
     dataCadastroClinica: '2026-10-15',
     statusClinica: true,
+    motivoInativacao: null,
   },
 ];
 

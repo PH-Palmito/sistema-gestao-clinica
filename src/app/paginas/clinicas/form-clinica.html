@@ -2,7 +2,8 @@
   <fieldset>
     <legend class="float-left mb-4 w-full font-display text-lg font-semibold">Identificação</legend>
     <div class="clear-both grid gap-4 sm:grid-cols-6">
-      <app-campo class="sm:col-span-6" rotulo="Razão social" [campo]="f.razaoSocial" />
+      <app-campo class="sm:col-span-3" rotulo="Razão social" [campo]="f.razaoSocial"/>
+      <app-campo class="sm:col-span-3" rotulo="Nome fantasia" [campo]="f.nomeFantasia" />
       <app-campo class="sm:col-span-3" rotulo="CNPJ" [campo]="f.cnpj" modoTeclado="numeric" dica="Somente números" />
       <app-campo class="sm:col-span-3" rotulo="Responsável legal" [campo]="f.nomeResponsavelLegalClinica" />
       <app-campo class="sm:col-span-6" rotulo="Atividade principal" [campo]="f.atividadePrincipalClinica" />

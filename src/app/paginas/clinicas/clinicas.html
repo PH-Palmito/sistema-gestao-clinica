@@ -11,11 +11,12 @@
     <app-icone nome="search" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft" />
     <input
       class="campo pl-9"
-      placeholder="Buscar por nome, CNPJ ou cidade"
+      placeholder="Buscar por nome, nome fantasia, CNPJ ou cidade"
       [value]="busca()"
       (input)="busca.set($any($event.target).value)"
     />
   </label>
+
   <div role="group" aria-label="Filtrar por status" class="flex rounded-lg border border-line bg-surface p-1">
     @for (f of filtros; track f.valor) {
       <button
@@ -43,7 +44,7 @@
   @if (busca().trim()) {
     <app-estado-vazio
       titulo="Nenhuma clínica encontrada"
-      [texto]="'Nada corresponde a &quot;' + busca() + '&quot;. Tente outro nome, CNPJ ou cidade.'"
+      [texto]="'Nada corresponde a &quot;' + busca() + '&quot;. Tente outro nome, nome fantasia, CNPJ ou cidade.'"
     />
   } @else {
     <app-estado-vazio titulo="Nenhuma clínica por aqui" texto="Cadastre a primeira clínica para depois organizar setores e equipe.">
@@ -62,21 +63,31 @@
           <th class="px-5 py-3 font-normal"><span class="sr-only">Ações</span></th>
         </tr>
       </thead>
+
       <tbody>
         @for (c of clinicas(); track c.idClinica) {
           <tr class="border-b border-line last:border-b-0" animate.enter="anim-surgir">
             <td class="px-5 py-4">
               <p class="font-bold">{{ c.razaoSocial }}</p>
-              <p class="text-ink-soft">{{ cidadeUf(c) }}</p>
+              <p class="text-ink-soft">{{ c.nomeFantasia }}</p>
+              <p class="text-xs text-ink-soft">{{ cidadeUf(c) }}</p>
             </td>
+
             <td class="hidden px-5 py-4 tabular-nums md:table-cell">{{ formatarCnpj(c.cnpj) }}</td>
             <td class="hidden px-5 py-4 lg:table-cell">{{ formatarData(c.dataCadastroClinica) }}</td>
             <td class="px-5 py-4"><app-status [ativo]="c.statusClinica" /></td>
+
             <td class="px-5 py-4">
               <div class="flex justify-end gap-1">
-                <button type="button" class="btn btn-fantasma px-2.5" [attr.aria-label]="'Editar ' + c.razaoSocial" (click)="abrirForm(c)">
+                <button
+                  type="button"
+                  class="btn btn-fantasma px-2.5"
+                  [attr.aria-label]="'Editar ' + c.razaoSocial"
+                  (click)="abrirForm(c)"
+                >
                   <app-icone nome="pencil" class="size-4" />
                 </button>
+
                 <button
                   type="button"
                   class="btn btn-fantasma px-2.5"
@@ -112,25 +123,51 @@
   (fechar)="confirmacaoAberta.set(false)"
 >
   @if (confirmando(); as c) {
-    <p class="text-ink-soft">
-      @if (c.statusClinica) {
+    @if (c.statusClinica) {
+      <p class="text-ink-soft">
         {{ c.razaoSocial }} deixará de aparecer como ativa. Os dados continuam guardados e você pode reativá-la depois.
-      } @else {
+      </p>
+
+      <label class="mt-6 block">
+        <span class="mb-2 block text-sm font-medium">Motivo da inativação</span>
+
+        <textarea
+          class="campo min-h-28 resize-y"
+          maxlength="500"
+          placeholder="Informe o motivo da inativação"
+          [value]="motivoInativacao()"
+          (input)="motivoInativacao.set($any($event.target).value)"
+        ></textarea>
+
+        <span class="mt-1 block text-xs text-ink-soft">Campo obrigatório</span>
+      </label>
+    } @else {
+      <p class="text-ink-soft">
         {{ c.razaoSocial }} voltará a ficar disponível no sistema.
+      </p>
+
+      @if (c.motivoInativacao) {
+        <div class="mt-4 rounded-lg border border-line bg-paper p-3 text-sm">
+          <span class="font-medium">Motivo da inativação:</span>
+          {{ c.motivoInativacao }}
+        </div>
       }
-    </p>
+    }
+
     <div class="mt-8 flex justify-end gap-2">
       <button type="button" class="btn btn-secundario" (click)="confirmacaoAberta.set(false)">Cancelar</button>
+
       <button
         type="button"
         class="btn"
         [class]="c.statusClinica ? 'btn-perigo' : 'btn-primario'"
-        [disabled]="alterandoStatus()"
+        [disabled]="alterandoStatus() || (c.statusClinica && !motivoInativacao().trim())"
         (click)="confirmarStatus()"
       >
         @if (alterandoStatus()) {
           <app-icone nome="loader-circle" class="size-4 animate-spin" />
         }
+
         {{ c.statusClinica ? 'Inativar clínica' : 'Reativar clínica' }}
       </button>
     </div>

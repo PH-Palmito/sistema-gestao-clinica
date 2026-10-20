@@ -10,26 +10,38 @@ export const schemaClinica = schema<ClinicaModelo>((c) => {
   required(c.razaoSocial, { message: 'Informe a razão social' });
   maxLength(c.razaoSocial, 150, { message: 'Use no máximo 150 caracteres' });
 
+  required(c.nomeFantasia, { message: 'Informe o nome fantasia' });
+  maxLength(c.nomeFantasia, 150, { message: 'Use no máximo 150 caracteres' });
+
   required(c.cnpj, { message: 'Informe o CNPJ' });
   validate(c.cnpj, ({ value }) =>
-    somenteDigitos(value()).length === 14 ? null : { kind: 'cnpj', message: 'O CNPJ precisa ter 14 dígitos' },
+    somenteDigitos(value()).length === 14
+      ? null
+      : { kind: 'cnpj', message: 'O CNPJ precisa ter 14 dígitos' },
   );
 
   required(c.nomeResponsavelLegalClinica, { message: 'Informe o responsável legal' });
 
   required(c.cepClinica, { message: 'Informe o CEP' });
   validate(c.cepClinica, ({ value }) =>
-    somenteDigitos(value()).length === 8 ? null : { kind: 'cep', message: 'O CEP precisa ter 8 dígitos' },
+    somenteDigitos(value()).length === 8
+      ? null
+      : { kind: 'cep', message: 'O CEP precisa ter 8 dígitos' },
   );
+
   required(c.ruaClinica, { message: 'Informe a rua' });
   maxLength(c.ruaClinica, 150, { message: 'Use no máximo 150 caracteres' });
+
   required(c.bairroClinica, { message: 'Informe o bairro' });
   maxLength(c.bairroClinica, 100, { message: 'Use no máximo 100 caracteres' });
+
   required(c.cidadeClinica, { message: 'Informe a cidade' });
   maxLength(c.cidadeClinica, 100, { message: 'Use no máximo 100 caracteres' });
+
   required(c.estadoClinica, { message: 'Informe a UF' });
   maxLength(c.estadoClinica, 2, { message: 'Use a sigla do estado, ex.: BA' });
   pattern(c.estadoClinica, /^[A-Za-z]{2}$/, { message: 'Use a sigla do estado, ex.: BA' });
+
   required(c.paisClinica, { message: 'Informe o país' });
 
   email(c.emailClinica, { message: 'E-mail inválido' });
@@ -38,8 +50,10 @@ export const schemaClinica = schema<ClinicaModelo>((c) => {
 
 export function valoresIniciais(clinica: ClinicaResponse | null): ClinicaModelo {
   const v = (campo: string | null | undefined) => campo ?? '';
+
   return {
     razaoSocial: v(clinica?.razaoSocial),
+    nomeFantasia: v(clinica?.nomeFantasia),
     cnpj: v(clinica?.cnpj),
     nomeResponsavelLegalClinica: v(clinica?.nomeResponsavelLegalClinica),
     atividadePrincipalClinica: v(clinica?.atividadePrincipalClinica),
@@ -64,8 +78,10 @@ export function valoresIniciais(clinica: ClinicaResponse | null): ClinicaModelo 
 export function paraRequest(m: ClinicaModelo): ClinicaRequest {
   const texto = (valor: string) => valor.trim();
   const opcional = (valor: string) => valor.trim() || null;
+
   return {
     razaoSocial: texto(m.razaoSocial),
+    nomeFantasia: texto(m.nomeFantasia),
     cnpj: somenteDigitos(m.cnpj),
     nomeResponsavelLegalClinica: texto(m.nomeResponsavelLegalClinica),
     atividadePrincipalClinica: opcional(m.atividadePrincipalClinica),
