@@ -99,6 +99,7 @@ public class UsuarioService {
 
 	// LISTAR USUÁRIOS (COM FILTROS OPCIONAIS)
 	@ExigirPerfil(PerfilNome.ADMINISTRADOR)
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
 	public List<UsuarioResponse> listar(UsuarioFiltro filtro) {
 
 		return repository.findAll(especificacao(filtro), Sort.by("nomeUsuario")).stream()
@@ -107,6 +108,7 @@ public class UsuarioService {
 
 	// BUSCAR USUÁRIO POR ID
 	@ExigirPerfil(PerfilNome.ADMINISTRADOR)
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
 	public UsuarioResponse buscarPorId(Long id) {
 
 		return UsuarioResponse.from(buscarId(id));

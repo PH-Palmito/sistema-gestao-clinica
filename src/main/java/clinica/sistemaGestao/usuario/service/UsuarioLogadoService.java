@@ -24,6 +24,7 @@ public class UsuarioLogadoService {
 	private final LogAdministrativoService logService;
 
 	// DADOS DO USUÁRIO LOGADO
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
 	public UsuarioResponse meusDados() {
 
 		return UsuarioResponse.from(usuarioAutenticadoService.obterUsuario());
