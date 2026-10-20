@@ -103,6 +103,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./paginas/atendimentos/atendimentos').then((m) => m.Atendimentos),
       },
+      {
+        path: 'meus-dados',
+        canActivate: [perfisGuard(...TELAS['meus-dados'])],
+        title: 'Meus dados | Gestão Clínica',
+        loadComponent: () => import('./paginas/meus-dados/meus-dados').then((m) => m.MeusDados),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

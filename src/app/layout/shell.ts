@@ -3,7 +3,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Tela, podeAbrir } from '../core/auth/permissoes';
 import { Sessao } from '../core/auth/sessao';
-import { formatarCpf } from '../core/formatacao';
+import { ROTULO_PERFIL, formatarCpf } from '../core/formatacao';
 import { Toaster } from '../core/toast';
 import { Icone } from '../shared/icone';
 import { NomeIcone } from '../shared/icones';
@@ -30,11 +30,6 @@ const MENU: ItemMenu[] = [
   { rota: 'meus-dados', rotulo: 'Meus dados', icone: 'key-round' },
 ];
 
-export const ROTULO_PERFIL: Record<string, string> = {
-  ADMINISTRADOR: 'Administrador',
-  COLABORADOR: 'Profissional de saúde',
-  ATENDENTE: 'Atendente',
-};
 
 @Component({
   selector: 'app-shell',

@@ -46,3 +46,9 @@ export const ROTULO_ENTIDADE: Record<string, string> = {
   PACIENTE: "Pacientes",
   PRONTUARIO: "Prontuários",
 };
+
+export const ROTULO_PERFIL: Record<string, string> = {
+  ADMINISTRADOR: "Administrador",
+  ATENDENTE: "Atendente",
+  COLABORADOR: "Profissional de saúde",
+};
