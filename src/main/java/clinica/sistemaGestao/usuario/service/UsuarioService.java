@@ -50,6 +50,7 @@ public class UsuarioService {
 	private final PasswordEncoder passwordEncoder;
 	private final LogAdministrativoService logService;
 	private final UsuarioAutenticadoService usuarioAutenticadoService;
+	private final EscalaTrabalhoService escalaTrabalhoService;
 
 	// BUSCAR PELO CPF
 	public Usuario buscarViaCPF(String cpf) {
@@ -99,6 +100,7 @@ public class UsuarioService {
 
 	// LISTAR USUÁRIOS (COM FILTROS OPCIONAIS)
 	@ExigirPerfil(PerfilNome.ADMINISTRADOR)
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
 	public List<UsuarioResponse> listar(UsuarioFiltro filtro) {
 
 		return repository.findAll(especificacao(filtro), Sort.by("nomeUsuario")).stream()
@@ -107,6 +109,7 @@ public class UsuarioService {
 
 	// BUSCAR USUÁRIO POR ID
 	@ExigirPerfil(PerfilNome.ADMINISTRADOR)
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
 	public UsuarioResponse buscarPorId(Long id) {
 
 		return UsuarioResponse.from(buscarId(id));
@@ -154,6 +157,11 @@ public class UsuarioService {
 			colaborador.setNumeroConselho(dto.colaborador().numeroConselho());
 			colaborador.setEspecialidade(dto.colaborador().especialidade());
 			colaborador.setTipoConselho(dto.colaborador().tipoConselho());
+
+			if (dto.colaborador().cargaHorariaSemanal() != null) {
+				escalaTrabalhoService.validarCargaHoraria(colaborador, dto.colaborador().cargaHorariaSemanal());
+				colaborador.setCargaHorariaSemanal(dto.colaborador().cargaHorariaSemanal());
+			}
 		}
 
 		usuario = repository.save(usuario);

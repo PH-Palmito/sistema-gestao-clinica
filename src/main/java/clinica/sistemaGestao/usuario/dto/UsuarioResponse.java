@@ -40,7 +40,8 @@ public record UsuarioResponse(
 				.collect(Collectors.toSet());
 
 		ColaboradorResponse colaborador = usuario instanceof Colaborador c
-				? new ColaboradorResponse(c.getNumeroConselho(), c.getEspecialidade(), c.getTipoConselho())
+				? new ColaboradorResponse(c.getNumeroConselho(), c.getEspecialidade(), c.getTipoConselho(),
+						c.getCargaHorariaSemanal())
 				: null;
 
 		return new UsuarioResponse(usuario.getIdUsuario(), usuario.getNomeUsuario(), usuario.getCpfUsuario(),

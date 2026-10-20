@@ -32,6 +32,7 @@ public class UsuarioFactory {
 
 					.numeroConselho(dto.colaborador().numeroConselho()).especialidade(dto.colaborador().especialidade())
 					.tipoConselho(dto.colaborador().tipoConselho())
+					.cargaHorariaSemanal(dto.colaborador().cargaHorariaSemanal())
 
 					.build();
 		}

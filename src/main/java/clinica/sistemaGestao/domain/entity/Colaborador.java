@@ -1,8 +1,6 @@
 package clinica.sistemaGestao.domain.entity;
 
 import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -20,5 +18,6 @@ public class Colaborador extends Usuario {
 
     private String tipoConselho;
 
-    
+    // horas contratadas por semana; a soma da escala de trabalho não pode passar disso
+    private Integer cargaHorariaSemanal;
 }
