@@ -27,7 +27,7 @@ public class ClinicaService {
 	private final LogAdministrativoService logService;
 
 	// CADASTRAR CLÍNICA
-	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	@Transactional
 	public ClinicaResponse criar(ClinicaRequest dto) {
 
@@ -54,7 +54,7 @@ public class ClinicaService {
 	}
 
 	// LISTAR CLÍNICAS
-	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	public List<ClinicaResponse> listar(Boolean ativo) {
 
 		List<Clinica> clinicas = ativo == null
@@ -67,14 +67,14 @@ public class ClinicaService {
 	}
 
 	// BUSCAR CLÍNICA POR ID
-	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	public ClinicaResponse buscarPorId(Long id) {
 
 		return toResponse(obter(id));
 	}
 
 	// ATUALIZAR CLÍNICA
-	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	@Transactional
 	public ClinicaResponse atualizar(Long id, ClinicaRequest dto) {
 
@@ -101,49 +101,64 @@ public class ClinicaService {
 		return toResponse(clinica);
 	}
 
-	// INATIVAR CLÍNICA (EXCLUSÃO LÓGICA)
-	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
+	// INATIVAR CLÍNICA
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
 	@Transactional
-	public ClinicaResponse inativar(Long id) {
+	public ClinicaResponse inativar(Long id, String motivo) {
 
-		return alterarStatus(id, false);
-	}
-
-	// REATIVAR CLÍNICA
-	@ExigirPerfil({ PerfilNome.ADMINISTRADOR })
-	@Transactional
-	public ClinicaResponse reativar(Long id) {
-
-		return alterarStatus(id, true);
-	}
-
-	// ALTERAR STATUS
-	private ClinicaResponse alterarStatus(Long id, boolean ativo) {
+		if (motivo == null || motivo.isBlank()) {
+			throw new IllegalArgumentException(
+					"MOTIVO DA INATIVAÇÃO É OBRIGATÓRIO");
+		}
 
 		Clinica clinica = obter(id);
 
-		if (Boolean.valueOf(ativo)
-				.equals(clinica.getStatusClinica())) {
-
+		if (Boolean.FALSE.equals(clinica.getStatusClinica())) {
 			throw new IllegalArgumentException(
-					ativo
-							? "CLÍNICA JÁ ESTÁ ATIVA"
-							: "CLÍNICA JÁ ESTÁ INATIVA");
+					"CLÍNICA JÁ ESTÁ INATIVA");
 		}
 
-		clinica.setStatusClinica(ativo);
+		String motivoTratado = motivo.trim();
+
+		clinica.setStatusClinica(false);
+		clinica.setMotivoInativacao(motivoTratado);
 
 		clinica = clinicaRepository.save(clinica);
 
 		logService.registrar(
-				ativo
-						? AcaoAdministrativa.REATIVACAO
-						: AcaoAdministrativa.INATIVACAO,
+				AcaoAdministrativa.INATIVACAO,
 				ENTIDADE,
 				id,
-				(ativo
-						? "Clínica reativada: "
-						: "Clínica inativada: ")
+				"Clínica inativada: "
+						+ clinica.getRazaoSocial()
+						+ ". Motivo: "
+						+ motivoTratado);
+
+		return toResponse(clinica);
+	}
+
+	// REATIVAR CLÍNICA
+	@ExigirPerfil({PerfilNome.ADMINISTRADOR})
+	@Transactional
+	public ClinicaResponse reativar(Long id) {
+
+		Clinica clinica = obter(id);
+
+		if (Boolean.TRUE.equals(clinica.getStatusClinica())) {
+			throw new IllegalArgumentException(
+					"CLÍNICA JÁ ESTÁ ATIVA");
+		}
+
+		clinica.setStatusClinica(true);
+		clinica.setMotivoInativacao(null);
+
+		clinica = clinicaRepository.save(clinica);
+
+		logService.registrar(
+				AcaoAdministrativa.REATIVACAO,
+				ENTIDADE,
+				id,
+				"Clínica reativada: "
 						+ clinica.getRazaoSocial());
 
 		return toResponse(clinica);
@@ -155,6 +170,7 @@ public class ClinicaService {
 			ClinicaRequest dto) {
 
 		clinica.setRazaoSocial(dto.razaoSocial().trim());
+		clinica.setNomeFantasia(dto.nomeFantasia().trim());
 		clinica.setCnpj(dto.cnpj().trim());
 
 		clinica.setRuaClinica(dto.ruaClinica());
@@ -202,12 +218,12 @@ public class ClinicaService {
 	}
 
 	// CONVERTER ENTITY PARA RESPONSE
-	private ClinicaResponse toResponse(
-			Clinica clinica) {
+	private ClinicaResponse toResponse(Clinica clinica) {
 
 		return new ClinicaResponse(
 				clinica.getIdClinica(),
 				clinica.getRazaoSocial(),
+				clinica.getNomeFantasia(),
 				clinica.getCnpj(),
 				clinica.getRuaClinica(),
 				clinica.getBairroClinica(),
@@ -226,6 +242,8 @@ public class ClinicaService {
 				clinica.getDiretorTecnicoClinica(),
 				clinica.getCrmDiretorTecnicoClinica(),
 				clinica.getDataCadastroClinica(),
-				clinica.getStatusClinica());
+				clinica.getStatusClinica(),
+				clinica.getMotivoInativacao()
+		);
 	}
 }

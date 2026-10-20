@@ -12,6 +12,10 @@ public record ClinicaRequest(
     @Size(max = 150)
     String razaoSocial,
 
+    @NotBlank(message = "NOME FANTASIA É OBRIGATÓRIO")
+    @Size(max = 150)
+    String nomeFantasia,
+
     @NotBlank(message = "CNPJ É OBRIGATÓRIO")
     @Pattern(regexp = "\\d{14}", message = "CNPJ DEVE CONTER 14 DÍGITOS")
     String cnpj,

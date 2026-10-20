@@ -202,4 +202,3 @@ class ProntuarioIntegracaoTest {
         ok("GET", base(paciente)+"/atendimentos?page=-1", admin, null, 400);
     }
 }
-
