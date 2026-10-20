@@ -52,6 +52,74 @@ export type UsuarioResponse = {
   idSetor: number | null;
   nomeSetor: string | null;
   perfis: PerfilNome[];
+  colaborador: ColaboradorDados | null; // preenchido só para quem tem perfil COLABORADOR
+};
+
+/** Dados profissionais do colaborador (médico, enfermeiro...). */
+export type ColaboradorDados = {
+  numeroConselho: string | null;
+  especialidade: string | null;
+  tipoConselho: string | null; // ex.: CRM, COREN
+  cargaHorariaSemanal: number | null; // 1 a 168
+};
+
+// POST /api/admin/usuarios. Se perfis contém COLABORADOR, "colaborador" é obrigatório.
+export type UsuarioRequest = {
+  nomeUsuario: string;
+  cpfUsuario: string; // 11 dígitos
+  emailUsuario: string;
+  telefoneUsuario: string | null;
+  funcaoUsuario: string | null;
+  senha: string; // mínimo 8
+  perfis: PerfilNome[];
+  idClinica: number;
+  idSetor: number | null;
+  colaborador: ColaboradorDados | null;
+};
+
+// PUT /api/admin/usuarios/{id}: sem CPF e senha. O perfil COLABORADOR não pode entrar nem sair.
+export type UsuarioAtualizacaoRequest = Omit<UsuarioRequest, 'cpfUsuario' | 'senha'>;
+
+export type UsuarioFiltro = {
+  ativo?: boolean;
+  perfil?: PerfilNome;
+  idClinica?: number;
+  idSetor?: number;
+  busca?: string;
+};
+
+// PATCH /api/usuarios/me/senha (o próprio usuário) e PATCH /api/admin/usuarios/{id}/senha (admin)
+export type AlterarSenhaRequest = { senhaAtual: string; novaSenha: string };
+export type RedefinirSenhaRequest = { novaSenha: string };
+
+// ---------- Escala de trabalho (/api/admin/colaboradores/{id}/escala e /api/usuarios/me/escala) ----------
+export type DiaSemana = 'SEGUNDA' | 'TERCA' | 'QUARTA' | 'QUINTA' | 'SEXTA' | 'SABADO' | 'DOMINGO';
+export type TurnoEscala = 'MANHA' | 'TARDE' | 'NOITE';
+
+export type EscalaTrabalhoRequest = {
+  diaSemana: DiaSemana;
+  horarioInicio: string; // "08:00"
+  horarioFim: string; // "12:00"; "00:00" = meia-noite
+};
+
+export type EscalaTrabalhoResponse = {
+  idEscalaTrabalho: number;
+  diaSemana: DiaSemana;
+  horarioInicio: string; // "08:00:00"
+  horarioFim: string;
+  turno: TurnoEscala;
+  duracaoMinutos: number;
+};
+
+export type EscalaColaboradorResponse = {
+  idColaborador: number;
+  nomeColaborador: string;
+  tipoConselho: string | null;
+  especialidade: string | null;
+  cargaHorariaSemanal: number | null;
+  minutosEscaladosSemana: number;
+  horasEscaladasSemana: number;
+  horarios: EscalaTrabalhoResponse[];
 };
 // ---------- Setor (/api/admin/setores) ----------
 export type SetorRequest = {
@@ -143,11 +211,25 @@ export type RelatorioLogsResumo = {
   porUsuario: Record<string, number>;
 };
 
-export type UsuarioResumo = {
+// ---------- Agenda (/api/agendamentos) ----------
+// GET /api/agendamentos/profissionais (só ADMINISTRADOR e ATENDENTE)
+export type ProfissionalResponse = {
   idUsuario: number;
   nomeUsuario: string;
-  cpfUsuario: string;
-  perfis: string[];
+  especialidade: string | null;
+  tipoConselho: string | null;
+};
+
+// GET /api/agendamentos/profissionais/{id}/disponibilidade?dia=AAAA-MM-DD
+export type DisponibilidadeResponse = {
+  idColaborador: number;
+  nomeColaborador: string;
+  dia: string;
+  diaSemana: DiaSemana;
+  possuiEscala: boolean; // false = sem escala cadastrada: qualquer horário é aceito
+  atendeNoDia: boolean;
+  horarios: EscalaTrabalhoResponse[];
+  horariosOcupados: string[]; // "09:00:00"
 };
 export type AgendamentoRequest = {
   idPaciente: number;
@@ -171,6 +253,42 @@ export type AtendimentoResponse = {
   sintomasAtendimento: string;
   diagnosticoColaboradorAtendimento: string;
   statusAtendimento: boolean;
+};
+
+// ---------- Orientações de enfermagem (/api/enfermagem/orientacoes) ----------
+export type TipoOrientacao =
+  | 'MEDICACAO'
+  | 'CURATIVO'
+  | 'ALIMENTACAO'
+  | 'HIGIENE'
+  | 'REPOUSO_E_ATIVIDADE'
+  | 'SINAIS_DE_ALERTA'
+  | 'RETORNO'
+  | 'OUTRA';
+
+export type OrientacaoRequest = {
+  idPaciente: number;
+  idAtendimento: number | null;
+  tipoOrientacao: TipoOrientacao;
+  descricaoOrientacao: string; // até 2000 caracteres
+};
+
+export type OrientacaoAtualizacaoRequest = Pick<OrientacaoRequest, 'tipoOrientacao' | 'descricaoOrientacao'>;
+
+export type OrientacaoResponse = {
+  idOrientacaoEnfermagem: number;
+  tipoOrientacao: TipoOrientacao;
+  descricaoOrientacao: string;
+  dataHoraOrientacao: string;
+  dataAtualizacaoOrientacao: string | null;
+  statusOrientacao: boolean;
+  idPaciente: number;
+  nomePaciente: string;
+  idProntuario: number;
+  idAtendimento: number | null;
+  idColaborador: number;
+  nomeColaborador: string;
+  numeroConselhoColaborador: string | null;
 };
 
 // Formato do PagedModel do Spring (resposta paginada).

@@ -2,7 +2,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { lerErro } from '../../core/api/erros';
-import { AgendamentoResponse, PacienteResponse, UsuarioResumo } from '../../core/api/modelos';
+import { AgendamentoResponse, PacienteResponse, ProfissionalResponse } from '../../core/api/modelos';
 import { formatarCpf, formatarData } from '../../core/formatacao';
 import { Toaster } from '../../core/toast';
 import { CabecalhoPagina, EstadoVazio } from '../../shared/ui';
@@ -29,7 +29,7 @@ export class Agendamentos {
     url: '/api/pacientes',
     params: { ativo: true },
   }));
-  protected readonly colaboradores = httpResource<UsuarioResumo[]>(() =>
+  protected readonly colaboradores = httpResource<ProfissionalResponse[]>(() =>
     this.podeAgendar() ? '/api/agendamentos/profissionais' : undefined,
   );
   protected readonly agenda = httpResource<AgendamentoResponse[]>(() => ({
