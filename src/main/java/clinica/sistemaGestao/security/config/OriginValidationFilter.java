@@ -45,10 +45,12 @@ public class OriginValidationFilter extends OncePerRequestFilter {
 								.anyMatch(origem -> origem.equalsIgnoreCase(origin));
 
 		if (!origemPermitida) {
-			response.sendError(
-					HttpServletResponse.SC_FORBIDDEN,
-					"Origem nao autorizada"
-			);
+			// Evita um novo despacho para /error antes da autenticação do JWT,
+			// que converteria o bloqueio de origem em um 401 de sessão inválida.
+			response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+			response.setContentType("application/json");
+			response.setCharacterEncoding("UTF-8");
+			response.getWriter().write("{\"status\":403,\"mensagem\":\"Origem nao autorizada\"}");
 			return;
 		}
 
