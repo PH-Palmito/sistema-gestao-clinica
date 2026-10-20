@@ -313,3 +313,5 @@ export type Pagina<T> = {
   content: T[];
   page: { size: number; number: number; totalElements: number; totalPages: number };
 };
+export type SolicitacaoMedicacaoRequest = { idMedicamento: number; idAtendimento?: number; quantidadeMedicamento: number; justificativaMedicamento: string };
+export type SolicitacaoMedicacaoResponse = SolicitacaoMedicacaoRequest & { idSolicitacaoMedicacao: number; nomeMedicamento: string; dataCadastro: string; status: string; colaboradorExecutor?: string | null };

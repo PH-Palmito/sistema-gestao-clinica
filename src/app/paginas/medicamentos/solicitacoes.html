@@ -1,0 +1,31 @@
+<app-cabecalho-pagina titulo="Solicitações de medicamentos" descricao="Solicite, acompanhe e autorize a dispensação pelo estoque." />
+<section class="mb-8 rounded-2xl border border-line bg-surface p-5">
+  <h2 class="font-display text-2xl font-semibold">Nova solicitação</h2>
+  <p class="mt-1 text-sm text-ink-soft">O estoque só será alterado depois da aprovação.</p>
+  <div class="mt-5 grid gap-4 md:grid-cols-2">
+    <label class="grid gap-1 text-sm font-semibold">Medicamento
+      <select class="campo" [value]="medicamento() ?? ''" (change)="medicamento.set($any($event.target).value ? +$any($event.target).value : null)">
+        <option value="">Selecione um medicamento</option>
+        @for (m of medicamentos.value() ?? []; track m.idMedicamento) { <option [value]="m.idMedicamento">{{m.nomeMedicamento}} — {{m.dosagemMedicamento}} (estoque: {{m.estoqueMedicamento}})</option> }
+      </select>
+    </label>
+    <label class="grid gap-1 text-sm font-semibold">Quantidade
+      <input class="campo" type="number" min="1" [value]="quantidade()" (input)="quantidade.set(+$any($event.target).value)" />
+    </label>
+    <label class="grid gap-1 text-sm font-semibold">Atendimento relacionado <span class="font-normal text-ink-soft">(opcional)</span>
+      <select class="campo" [value]="atendimento() ?? ''" (change)="atendimento.set($any($event.target).value ? +$any($event.target).value : null)">
+        <option value="">Sem atendimento relacionado</option>
+        @for (a of atendimentos.value() ?? []; track a.idAtendimento) { <option [value]="a.idAtendimento">Atendimento #{{a.idAtendimento}} — {{a.nomePaciente}}</option> }
+      </select>
+    </label>
+    <label class="grid gap-1 text-sm font-semibold md:col-span-2">Justificativa
+      <textarea class="campo min-h-24" placeholder="Explique o motivo da solicitação" [value]="justificativa()" (input)="justificativa.set($any($event.target).value)"></textarea>
+    </label>
+  </div>
+  <button class="btn btn-primario mt-4" type="button" [disabled]="salvando()" (click)="criar()">{{salvando() ? 'Enviando...' : 'Enviar solicitação'}}</button>
+</section>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3"><label class="sr-only" for="busca-solicitacao">Buscar solicitação</label><input id="busca-solicitacao" class="campo min-w-64 max-w-sm flex-1" placeholder="Buscar por medicamento, status ou justificativa" aria-label="Buscar solicitação" [value]="busca()" (input)="busca.set($any($event.target).value)" /></div>
+@if (lista.error()) { <div class="rounded-2xl border border-danger/30 bg-danger/10 px-5 py-4 text-danger" role="alert"><p class="font-bold">Não foi possível carregar as solicitações.</p><p class="mt-1 text-sm">{{ erro(lista.error()) }}</p><button class="btn btn-secundario mt-4" type="button" (click)="lista.reload()">Tentar novamente</button></div> }
+@else if (lista.isLoading() && !lista.hasValue()) { <p>Carregando solicitações...</p> }
+@else if (itens().length===0) { <p>Nenhuma solicitação encontrada.</p> }
+@else { <div class="overflow-auto rounded-2xl border border-line"><table class="w-full text-left"><thead><tr><th class="p-4">Medicamento</th><th class="p-4">Quantidade</th><th class="p-4">Justificativa</th><th class="p-4">Status</th><th class="p-4">Ações</th></tr></thead><tbody>@for (s of itens(); track s.idSolicitacaoMedicacao) {<tr class="border-t border-line"><td class="p-4 font-bold">{{s.nomeMedicamento}}</td><td class="p-4">{{s.quantidadeMedicamento}}</td><td class="p-4">{{s.justificativaMedicamento}}</td><td class="p-4">{{s.status}}</td><td class="p-4">@if(s.status==='PENDENTE'){<button class="btn btn-primario mr-2" (click)="atualizar(s,'aprovar')">Aprovar</button><button class="btn btn-secundario" (click)="atualizar(s,'rejeitar')">Rejeitar</button>}</td></tr>}</tbody></table></div> }

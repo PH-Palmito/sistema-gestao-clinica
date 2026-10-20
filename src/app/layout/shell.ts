@@ -23,6 +23,7 @@ const MENU: ItemMenu[] = [
   { rota: 'orientacoes', rotulo: 'Orientações de enfermagem', icone: 'clipboard-list' },
   { rota: 'usuarios', rotulo: 'Usuários', icone: 'users' },
   { rota: 'medicamentos', rotulo: 'Medicamentos', icone: 'pill' },
+  { rota: 'solicitacoes-medicamentos', rotulo: 'Solicitações', icone: 'clipboard-list' },
   { rota: 'clinicas', rotulo: 'Clínicas', icone: 'building-2' },
   { rota: 'setores', rotulo: 'Setores', icone: 'network' },
   { rota: 'convenios', rotulo: 'Convênios', icone: 'handshake' },
@@ -108,3 +109,6 @@ export class Shell {
     this.router.navigate(['/login']);
   }
 }
+
+
+

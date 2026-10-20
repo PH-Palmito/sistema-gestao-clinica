@@ -90,11 +90,16 @@ export const routes: Routes = [
         loadComponent: () => import('./paginas/logs/logs').then((m) => m.Logs),
       },
       {
+        path: 'solicitacoes-medicamentos',
+        canActivate: [perfisGuard('ADMINISTRADOR', 'ATENDENTE', 'COLABORADOR')],
+        title: 'Solicitações de medicamentos | Gestão Clínica',
+        loadComponent: () => import('./paginas/medicamentos/solicitacoes').then((m) => m.SolicitacoesMedicamentos),
+      },
+      {
         path: 'medicamentos',
         canActivate: [perfisGuard(...TELAS.medicamentos)],
         title: 'Medicamentos | Gestão Clínica',
-        loadComponent: () =>
-          import('./paginas/medicamentos/medicamentos').then((m) => m.Medicamentos),
+        loadComponent: () => import('./paginas/medicamentos/medicamentos').then((m) => m.Medicamentos),
       },
       {
         path: 'agendamentos',
@@ -138,3 +143,5 @@ export const routes: Routes = [
   },
   { path: '**', redirectTo: '' },
 ];
+
+
