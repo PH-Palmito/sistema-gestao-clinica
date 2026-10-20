@@ -46,7 +46,12 @@ let contador = 0;
     }
 
     @if (mensagem(); as texto) {
-      <p [id]="id + '-msg'" class="mt-1 text-xs" [class.text-danger]="mostrarErro()" [class.text-ink-soft]="!mostrarErro()">
+      <p
+        [id]="id + '-msg'"
+        class="mt-1 text-xs"
+        [class.text-danger]="mostrarErro()"
+        [class.text-ink-soft]="!mostrarErro()"
+      >
         {{ texto }}
       </p>
     }
@@ -55,7 +60,7 @@ let contador = 0;
 export class Campo {
   readonly campo = input.required<FieldTree<string>>();
   readonly rotulo = input.required<string>();
-  readonly tipo = input<'text' | 'email' | 'tel' | 'password'>('text');
+  readonly tipo = input<'text' | 'email' | 'tel' | 'password' | 'date'>('text');
   readonly dica = input<string>();
   readonly multilinha = input(false);
   readonly modoTeclado = input<string | null>(null);
@@ -64,7 +69,9 @@ export class Campo {
 
   protected readonly id = `campo-${++contador}`;
   protected readonly estado = computed(() => this.campo()());
-  protected readonly mostrarErro = computed(() => this.estado().touched() && this.estado().invalid());
+  protected readonly mostrarErro = computed(
+    () => this.estado().touched() && this.estado().invalid(),
+  );
   protected readonly mensagem = computed(() =>
     this.mostrarErro() ? (this.estado().errors()[0]?.message ?? 'Valor inválido') : this.dica(),
   );

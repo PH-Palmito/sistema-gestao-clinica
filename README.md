@@ -1,19 +1,43 @@
 # Gestão Clínica — Front-end
 
+## Prontuário
+
+Na tela de Pacientes, **Prontuário** abre `/pacientes/:idPaciente/prontuario`, reutilizando o prontuário criado no cadastro. Exibe identificação, convênio, status e histórico paginado dos atendimentos, com detalhes da consulta em uma gaveta.
+
+Administrador e atendente podem vincular/remover convênio ativo. Somente administrador inativa/reativa o prontuário; inativar exige motivo e é bloqueado pela API se existir consulta em andamento. A recepção consulta somente dados administrativos. Administrador consulta o histórico clínico completo do paciente; colaborador consulta seus próprios registros, conforme as permissões já existentes de atendimento. Dados clínicos não são requisitados pelo front no perfil de atendente.
+
+As rotas usam a API `/api/pacientes/{id}/prontuario` e a lista mínima `/api/prontuarios/convenios`, sem dar à recepção acesso ao CRUD administrativo de convênios. A gestão de prescrição/classificação não faz parte desta entrega; o detalhe mostra esses dados quando já registrados no modelo.
+
+Prévia com dados fictícios: `/preview/pacientes/1/prontuario`, acessível também pelo botão na prévia de pacientes. Funciona apenas em desenvolvimento. Antes da implantação, aplicar a migração `docs/sql/prontuario.sql` do backend.
+
+## Pacientes integrado à agenda e ao atendimento
+
+A rota `/pacientes` oferece cadastro, busca por nome/CPF, filtro de ativos/inativos, consulta dos dados, edição e inativação/reativação. Administradores e atendentes gerenciam; colaboradores apenas consultam. A rota verifica o perfil e as operações da API também validam as permissões.
+
+O módulo usa a API de pacientes do repositório BACK, com GET por ID, PUT, DELETE e PATCH, além da listagem e do cadastro. O endereço `/api/pacientes` e o POST com apenas nome/CPF foram preservados para manter a integração com agenda e atendimento.
+
+O proxy de desenvolvimento encaminha as chamadas ao backend em `http://localhost:8080` com `Origin: http://localhost:4200`, correspondente à configuração padrão de origem permitida da API.
+
+Nascimento, telefone e e-mail são opcionais. Um novo paciente gera um único prontuário. Editar ou inativar preserva os vínculos; pacientes inativos deixam de aparecer para novos agendamentos, e a API rejeita novas reservas para eles. Consultas já agendadas continuam preservadas.
+
+Para conferir a interface sem backend: `npm start`, depois `/preview/pacientes`. Essa prévia usa dados fictícios locais, funciona apenas em desenvolvimento e não altera o banco. A tela real continua protegida em `/pacientes`.
+
+Verificação: `npm run build` e `npm test -- --watch=false`. Há testes de formulário, permissões de rota e integração dos componentes com os contratos HTTP de consulta/inativação/reativação.
+
 Painel administrativo do sistema de gestão clínica, feito em **Angular**. O back-end (Spring Boot) fica em
 [TEDUND1BESNOTT1GR4_BACK](https://github.com/DanielTambon/TEDUND1BESNOTT1GR4_BACK).
 
 ## Tecnologias
 
-| O quê | Para quê |
-| --- | --- |
+| O quê                                          | Para quê                                                 |
+| ---------------------------------------------- | -------------------------------------------------------- |
 | [Angular 22](https://angular.dev) + TypeScript | Framework (componentes standalone, signals, sem zone.js) |
-| Angular Router | Rotas com lazy loading e guards de autenticação |
-| HttpClient + `httpResource` | Chamadas ao back com interceptor que envia o JWT |
-| Signal Forms (`@angular/forms/signals`) | Formulários e validação (mesmas regras do back) |
-| Tailwind CSS 4 | Estilos (tokens de cor em `src/styles.css`) |
-| `animate.enter` / `animate.leave` | Animações nativas do Angular com CSS |
-| Ícones Lucide | Desenhos SVG em `src/app/shared/icones.ts` |
+| Angular Router                                 | Rotas com lazy loading e guards de autenticação          |
+| HttpClient + `httpResource`                    | Chamadas ao back com interceptor que envia o JWT         |
+| Signal Forms (`@angular/forms/signals`)        | Formulários e validação (mesmas regras do back)          |
+| Tailwind CSS 4                                 | Estilos (tokens de cor em `src/styles.css`)              |
+| `animate.enter` / `animate.leave`              | Animações nativas do Angular com CSS                     |
+| Ícones Lucide                                  | Desenhos SVG em `src/app/shared/icones.ts`               |
 
 ## Como rodar
 

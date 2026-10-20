@@ -19,6 +19,9 @@ const MENU: ItemMenu[] = [
   { rota: '/clinicas', rotulo: 'Clínicas', icone: 'building-2' },
   { rota: '/setores', rotulo: 'Setores', icone: 'network' },
   { rota: '/convenios', rotulo: 'Convênios', icone: 'handshake' },
+  { rota: '/agendamentos', rotulo: 'Agendamentos', icone: 'layout-dashboard' },
+  { rota: '/atendimentos', rotulo: 'Atendimentos', icone: 'heart-pulse' },
+  { rota: '/pacientes', rotulo: 'Pacientes', icone: 'user-round' },
   { rota: '/logs', rotulo: 'Histórico', icone: 'scroll-text' },
 ];
 
