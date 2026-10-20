@@ -33,6 +33,8 @@ public class SolicitacaoMedicacao {
 
     private Boolean status;
 
+    private String statusSolicitacao = "PENDENTE";
+
     @ManyToOne
     @JoinColumn(name = "id_atendimento")
     private Atendimento atendimento;
@@ -45,3 +47,6 @@ public class SolicitacaoMedicacao {
     @JoinColumn(name = "id_colaborador_executor")
     private Colaborador colaboradorExecutor;
 }
+
+
+
