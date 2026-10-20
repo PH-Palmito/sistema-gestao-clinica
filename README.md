@@ -53,58 +53,96 @@ npm start
 
 3. Acesse **http://localhost:4200** e entre com CPF e senha de um usuário cadastrado no banco.
 
-Para gerar a versão de produção: `npm run build` (sai em `dist/`).
+Usuários de teste do banco compartilhado:
+
+| Perfil | CPF | Senha |
+| --- | --- | --- |
+| Administrador | 11111111111 | Admin@123 |
+| Atendente | 22222222222 | Atende@123 |
+| Profissional de saúde (médico, CRM; atende seg 8–12 e qua 13–17) | 33333333333 | Colab@1234 |
+| Profissional de saúde (enfermeira, COREN) | 44444444444 | Enferm@123 |
+
+Para gerar a versão de produção: `npm run build` (sai em `dist/`). Testes: `npm test -- --watch=false`.
 
 ## Como o front fala com o back
 
-- Em desenvolvimento, toda chamada a `/api/...` é repassada ao back pelo `proxy.conf.json`
-  (porta 8080). Assim não há problema de CORS. Se o back estiver em outra porta, altere o `target` lá.
-- Login: `POST /api/auth/login` com `{ cpf, senha }` devolve `{ token }` (JWT).
-  O token fica no `localStorage` e vai no header `Authorization: Bearer ...` em todas as chamadas
-  (`src/app/core/auth/auth.interceptor.ts`).
+- Em desenvolvimento, toda chamada a `/api/...` é repassada ao back pelo `proxy.conf.json` (porta 8080),
+  com `Origin: http://localhost:4200`. Sem essa origem o back responde 403 "Origem nao autorizada".
+- Login: `POST /api/auth/login` com `{ cpf, senha }` devolve `{ token }` (JWT). Em seguida o front chama
+  `GET /api/usuarios/me` para obter nome, perfis e dados de conselho (`core/auth/sessao.ts`).
+- O token vai no header `Authorization: Bearer ...` em todas as chamadas (`core/auth/auth.interceptor.ts`).
+- **401** (token vencido ou inválido): limpa a sessão e volta para o login.
+  **403** (sem permissão): mostra "Acesso negado" e **não** desloga.
+  **400**: as mensagens de `campos` aparecem embaixo de cada campo do formulário.
 - O token **expira em 15 minutos** e não há refresh: o front avisa 1 minuto antes e manda para o login ao vencer.
-- `src/app/core/auth/auth.guards.ts` redireciona para `/login` quem não tem token válido.
-- Rotas `/api/admin/**` exigem o perfil `ADMINISTRADOR`. Erros chegam como `{ status, mensagem, campos }`.
+
+## Perfis e permissões
+
+Perfis do back: `ADMINISTRADOR`, `ATENDENTE` e `COLABORADOR` (profissional de saúde). Um usuário pode ter **vários**.
+As regras ficam num lugar só: [`src/app/core/auth/permissoes.ts`](src/app/core/auth/permissoes.ts).
+
+| Tela | Quem acessa |
+| --- | --- |
+| Painel, Clínicas, Setores, Convênios, Histórico, Usuários | ADMINISTRADOR |
+| Agendamentos | todos (colaborador vê só a própria agenda; só admin e atendente criam e cancelam) |
+| Atendimentos | ADMINISTRADOR, COLABORADOR |
+| Pacientes e Prontuário | todos (conteúdo clínico do prontuário só admin e colaborador) |
+| Orientações de enfermagem | ADMINISTRADOR, COLABORADOR (registrar: só colaborador COREN) |
+| Meus dados | todos |
+| Minha escala | COLABORADOR |
+
+- `TELAS` (rotas) e `ACOES` (botões dentro das telas) usam os mesmos perfis do back.
+  As rotas usam `perfisGuard(...TELAS.x)` e o menu esconde o que o perfil não pode abrir.
+- Tela inicial: administrador vai ao Painel; atendente e colaborador vão à Agenda.
+- Para uma tela nova (ex.: prescrição): cadastre em `TELAS`, crie a rota com `canActivate: [perfisGuard(...TELAS.nova)]`
+  e adicione o item em `MENU` (`layout/shell.ts`).
+- Esconder tela ou botão é só usabilidade: quem bloqueia de verdade é o back (403). Por isso todas as telas tratam o 403.
+
+## Módulos novos
+
+- **Usuários** (`/usuarios`, admin): lista com filtros (status, perfil, clínica, busca), cadastro e edição com vários
+  perfis, dados de conselho obrigatórios para profissional de saúde (o perfil COLABORADOR não muda depois do cadastro),
+  redefinição de senha e inativação/reativação.
+- **Escala de trabalho**: na lista de usuários, o ícone de calendário abre a escala do profissional: carga horária,
+  horas escaladas x carga e horários por dia com o turno. Erros do back (sobreposição, ultrapassar a carga) aparecem na tela.
+  O próprio profissional consulta em **Minha escala**.
+- **Agenda**: o seletor mostra especialidade e conselho; ao escolher profissional e dia, aparecem os horários da escala,
+  os horários livres (clique para escolher) e os ocupados. Se o profissional não atende no dia, o agendamento fica bloqueado.
+  Sem escala cadastrada, qualquer horário é aceito.
+- **Orientações de enfermagem**: seção no prontuário (e tela própria com todas), mais recentes primeiro, com filtro por tipo
+  e quem registrou. Em Atendimentos, o botão "Orientações" abre o prontuário filtrado por aquele atendimento.
+- **Histórico** (`/logs`, admin): tabela paginada do log administrativo com filtros de período, ação, área e CPF.
+- **Meus dados**: dados do usuário logado e troca de senha (qualquer perfil).
 
 ## Estrutura
 
 ```
 src/app/
   core/
-    api/modelos.ts     tipos de todos os DTOs do back (já inclui setor, convênio e logs)
-    api/erros.ts       converte erros HTTP em { status, mensagem, campos }
-    auth/              sessão (JWT), guards e interceptor
-    formatacao.ts      máscaras de CPF, CNPJ, CEP e datas
-    toast.ts           notificações (Toaster)
-  shared/              componentes reutilizáveis: campo, gaveta, ícone, toasts, ECG, cabeçalho...
-  layout/shell.*       menu lateral e controle da sessão
+    api/modelos.ts     tipos de todos os DTOs do back
+    api/erros.ts       converte erros HTTP em { status, mensagem, campos } (403 vira "acesso negado")
+    api/usuarios-api.ts usuários, senha, escala e carga horária
+    auth/              sessão (JWT + /api/usuarios/me), permissões, guards e interceptor
+    formatacao.ts      máscaras e rótulos (perfis, dias, turnos, ações e entidades do log)
+  shared/              componentes reutilizáveis: campo, campo-selecao, gaveta, escala-semana, ícone, toasts...
+  layout/shell.*       menu lateral (filtrado por perfil) e controle da sessão
   paginas/
-    login/             tela de login
-    painel/            resumo de atividades (GET /api/admin/logs/resumo)
-    clinicas/          CRUD completo — USE COMO MODELO
-    setores/           a fazer
-    convenios/         a fazer
-    logs/              a fazer
+    login/ painel/ clinicas/ setores/ convenios/ pacientes/ prontuario/ agendamentos/ atendimentos/
+    usuarios/          gestão de usuários e escala do colaborador
+    orientacoes/       orientações de enfermagem
+    logs/              histórico administrativo
+    meus-dados/ minha-escala/
 ```
 
-## Divisão de tarefas
+## Pendências conhecidas
 
-**Feito nesta branch (estrutura inicial):** configuração do projeto, tema claro/escuro, integração com o back,
-login com JWT, proteção de rotas, layout com menu, painel de resumo e o módulo de Clínicas completo.
-
-**Para Rafael:**
-
-1. **Setores** (`src/app/paginas/setores`): lista + formulário + inativar/reativar, copiando o padrão de Clínicas
-   (`clinicas.ts`, `form-clinica.ts`, `clinica-form.ts`, `clinicas-api.ts`).
-   O formulário precisa de um select de clínicas ativas (`GET /api/admin/clinicas?ativo=true`).
-2. **Convênios** (`src/app/paginas/convenios`): mesmo padrão. Regras: registro ANS com 6 dígitos, CNPJ obrigatório.
-3. **Histórico** (`src/app/paginas/logs`): tabela paginada de `GET /api/admin/logs` com filtros
-   de período, ação, entidade e CPF (tipos `LogFiltro` e `Pagina<LogAdministrativoResponse>` já existem).
-4. **Melhorias**: preencher endereço pelo CEP (ViaCEP) no formulário de clínica, máscaras de CNPJ/telefone
-   e testes (`npm test`, já configurado com Vitest).
+- **Inativação de clínica com motivo e nome fantasia**: a tela já está pronta, mas depende da branch
+  `feature/seguranca-medicacao-relatorios` do back. Até ela entrar na main do back, a inativação usa o `DELETE` antigo
+  (sem guardar o motivo) — ver `paginas/clinicas/clinicas-api.ts`.
+- O atendimento devolvido pelo back não traz `idPaciente`; o atalho para as orientações descobre o paciente pelo agendamento.
+- Melhorias: preencher endereço pelo CEP (ViaCEP), máscaras de CNPJ/telefone.
 
 ## Fluxo de Git
 
 - `main`: versão estável. Ninguém faz commit direto nela.
-- Cada tarefa em uma branch própria a partir de `feature/estrutura-inicial` (ex.: `feature/setores`),
-  depois um Pull Request para a branch de origem. Quando tudo estiver pronto, PR de `feature/estrutura-inicial` para `main`.
+- Cada tarefa em uma branch própria a partir da `main` (ex.: `feature/prescricao`) e depois um Pull Request para a `main`.
