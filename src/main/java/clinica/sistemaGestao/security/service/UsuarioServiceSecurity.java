@@ -19,6 +19,7 @@ public class UsuarioServiceSecurity implements UserDetailsService {
 	private final UsuarioService usuarioService;
 
 	@Override
+	@org.springframework.transaction.annotation.Transactional(readOnly = true)
 	public UserDetails loadUserByUsername(String cpf) throws UsernameNotFoundException {
 
 		Usuario usuario = usuarioService.buscarViaCPF(cpf);
