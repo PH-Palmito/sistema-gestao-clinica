@@ -7,6 +7,14 @@ import { Prontuario } from './prontuario';
 import { ProntuarioResponse } from './prontuario-api';
 import { Sessao } from '../../core/auth/sessao';
 import { Toaster } from '../../core/toast';
+import { Component, input } from '@angular/core';
+import { ListaOrientacoes } from '../orientacoes/lista-orientacoes';
+
+@Component({ selector: 'app-lista-orientacoes', template: '' })
+class ListaOrientacoesFalsa {
+  readonly idPaciente = input<number | null>(null);
+  readonly idAtendimento = input<number | null>(null);
+}
 
 const prontuario: ProntuarioResponse = {
   idProntuario: 9,
@@ -60,6 +68,11 @@ describe('prontuário conectado aos contratos HTTP', () => {
         { provide: Sessao, useValue: { temPerfil: (p: string) => p === perfil } },
         { provide: Toaster, useValue: toast },
       ],
+    });
+    // A seção de orientações de enfermagem tem testes próprios (lista-orientacoes.spec.ts).
+    TestBed.overrideComponent(Prontuario, {
+      remove: { imports: [ListaOrientacoes] },
+      add: { imports: [ListaOrientacoesFalsa] },
     });
     http = TestBed.inject(HttpTestingController);
     vi.clearAllMocks();

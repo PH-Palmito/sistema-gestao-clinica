@@ -215,6 +215,12 @@
         </div>
       }
     </section>
+
+    <section id="orientacoes" class="mt-8 scroll-mt-6" aria-label="Orientações de enfermagem">
+      <h2 class="font-display text-2xl font-semibold">Orientações de enfermagem</h2>
+      <p class="mb-4 text-sm text-ink-soft">Cuidados orientados ao paciente pela equipe de enfermagem.</p>
+      <app-lista-orientacoes [idPaciente]="idPacienteNumero()" [idAtendimento]="idAtendimentoAtalho()" />
+    </section>
   } @else {
     <p class="mt-6 rounded-xl border border-line bg-surface p-5 text-sm text-ink-soft">
       Seu perfil permite consultar os dados administrativos. O conteúdo clínico dos atendimentos é
