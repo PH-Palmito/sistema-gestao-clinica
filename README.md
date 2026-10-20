@@ -1,5 +1,15 @@
 # Gestão Clínica — Front-end
 
+## Prontuário
+
+Na tela de Pacientes, **Prontuário** abre `/pacientes/:idPaciente/prontuario`, reutilizando o prontuário criado no cadastro. Exibe identificação, convênio, status e histórico paginado dos atendimentos, com detalhes da consulta em uma gaveta.
+
+Administrador e atendente podem vincular/remover convênio ativo. Somente administrador inativa/reativa o prontuário; inativar exige motivo e é bloqueado pela API se existir consulta em andamento. A recepção consulta somente dados administrativos. Administrador consulta o histórico clínico completo do paciente; colaborador consulta seus próprios registros, conforme as permissões já existentes de atendimento. Dados clínicos não são requisitados pelo front no perfil de atendente.
+
+As rotas usam a API `/api/pacientes/{id}/prontuario` e a lista mínima `/api/prontuarios/convenios`, sem dar à recepção acesso ao CRUD administrativo de convênios. A gestão de prescrição/classificação não faz parte desta entrega; o detalhe mostra esses dados quando já registrados no modelo.
+
+Prévia com dados fictícios: `/preview/pacientes/1/prontuario`, acessível também pelo botão na prévia de pacientes. Funciona apenas em desenvolvimento. Antes da implantação, aplicar a migração `docs/sql/prontuario.sql` do backend.
+
 ## Pacientes integrado à agenda e ao atendimento
 
 A rota `/pacientes` oferece cadastro, busca por nome/CPF, filtro de ativos/inativos, consulta dos dados, edição e inativação/reativação. Administradores e atendentes gerenciam; colaboradores apenas consultam. A rota verifica o perfil e as operações da API também validam as permissões.

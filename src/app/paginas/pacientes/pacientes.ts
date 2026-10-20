@@ -9,14 +9,18 @@ import { CabecalhoPagina, EstadoVazio, StatusBadge } from '../../shared/ui';
 import { FormPaciente } from './form-paciente';
 import { PacientesApi, URL_PACIENTES } from './pacientes-api';
 import { Sessao } from '../../core/auth/sessao';
+import { Router, RouterLink } from '@angular/router';
 import { Toaster } from '../../core/toast';
 
 @Component({
   selector: 'app-pacientes',
-  imports: [CabecalhoPagina, EstadoVazio, StatusBadge, Gaveta, Icone, FormPaciente],
+  imports: [CabecalhoPagina, EstadoVazio, StatusBadge, Gaveta, Icone, FormPaciente, RouterLink],
   templateUrl: './pacientes.html',
 })
 export class Pacientes {
+  protected readonly rotaPacientes = inject(Router).url.startsWith('/preview/')
+    ? '/preview/pacientes'
+    : '/pacientes';
   private readonly api = inject(PacientesApi);
   private readonly sessao = inject(Sessao);
   private readonly toaster = inject(Toaster);
