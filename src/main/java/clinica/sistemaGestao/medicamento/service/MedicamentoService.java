@@ -23,6 +23,7 @@ public class MedicamentoService {
     private static final String ENTIDADE = "MEDICAMENTO";
     private final MedicamentoRepository medicamentos;
     private final TipoMovimentacaoRepository tipos;
+    private final MovimentacaoEstoqueRepository movimentacoes;
     private final UsuarioAutenticadoService usuario;
     private final LogAdministrativoService logs;
 
@@ -63,6 +64,7 @@ public class MedicamentoService {
         if (novo < 0) throw new IllegalArgumentException("ESTOQUE INSUFICIENTE");
         TipoMovimentacao tipo = tipos.findByNomeTipoMovimentacao(tipoNome).orElseGet(() -> { TipoMovimentacao t = new TipoMovimentacao(); t.setNomeTipoMovimentacao(tipoNome); return tipos.save(t); });
         MovimentacaoEstoque mov = new MovimentacaoEstoque(); mov.setQuantidadeMovimentacao(dto.quantidade()); mov.setTipoMovimentacao(tipo); mov.setDataHoraMovimentacao(LocalDateTime.now()); mov.setObservacaoMovimentacao(dto.observacao()); mov.setMedicamento(m); mov.setUsuarioExecutante(usuario.obterUsuario());
+        movimentacoes.save(mov);
         m.setEstoqueMedicamento(novo); medicamentos.save(m);
         logs.registrar(AcaoAdministrativa.ATUALIZACAO, ENTIDADE, id, "Estoque " + tipoNome.toLowerCase() + ": " + dto.quantidade());
         return MedicamentoResponse.from(m);
