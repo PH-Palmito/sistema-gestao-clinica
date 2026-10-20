@@ -52,3 +52,35 @@ export const ROTULO_PERFIL: Record<string, string> = {
   ATENDENTE: "Atendente",
   COLABORADOR: "Profissional de saúde",
 };
+
+// ---------- Escala de trabalho ----------
+export const DIAS_SEMANA = ["SEGUNDA", "TERCA", "QUARTA", "QUINTA", "SEXTA", "SABADO", "DOMINGO"] as const;
+
+export const ROTULO_DIA: Record<string, string> = {
+  SEGUNDA: "Segunda-feira",
+  TERCA: "Terça-feira",
+  QUARTA: "Quarta-feira",
+  QUINTA: "Quinta-feira",
+  SEXTA: "Sexta-feira",
+  SABADO: "Sábado",
+  DOMINGO: "Domingo",
+};
+
+export const ROTULO_TURNO: Record<string, string> = {
+  MANHA: "Manhã",
+  TARDE: "Tarde",
+  NOITE: "Noite",
+};
+
+/** "08:00:00" -> "08:00" (LocalTime do back). */
+export function formatarHora(valor?: string | null) {
+  return valor ? valor.slice(0, 5) : "";
+}
+
+/** 510 -> "8 h 30 min"; 480 -> "8 h". */
+export function formatarDuracao(minutos: number) {
+  const h = Math.floor(minutos / 60);
+  const m = minutos % 60;
+  if (!h) return `${m} min`;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}

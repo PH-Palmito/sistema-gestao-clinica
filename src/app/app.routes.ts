@@ -109,6 +109,12 @@ export const routes: Routes = [
         title: 'Meus dados | Gestão Clínica',
         loadComponent: () => import('./paginas/meus-dados/meus-dados').then((m) => m.MeusDados),
       },
+      {
+        path: 'minha-escala',
+        canActivate: [perfisGuard(...TELAS['minha-escala'])],
+        title: 'Minha escala | Gestão Clínica',
+        loadComponent: () => import('./paginas/minha-escala/minha-escala').then((m) => m.MinhaEscala),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
