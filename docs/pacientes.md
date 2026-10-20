@@ -1,10 +1,12 @@
 # Gestão de pacientes
 
-Extensão da branch `feature/agendamento-atendimento`, mantendo `/api/pacientes`, os identificadores existentes e a criação transacional de um único prontuário por paciente.
+Gestão de pacientes integrada a agendamento e atendimento, mantendo `/api/pacientes`, os identificadores existentes e a criação transacional de um único prontuário por paciente.
 
 ## Contrato HTTP
 
 Todas as operações exigem JWT. Administrador e atendente gerenciam pacientes; colaborador apenas consulta.
+
+O filtro de origem e o CORS usam `cors.origens-permitidas`, cujo padrão é `http://localhost:4200`. As chamadas à API, inclusive login, precisam enviar `Origin` permitido; o preflight `OPTIONS` é tratado pelo CORS do Spring. O proxy Angular já envia a origem correspondente.
 
 | Método | URL | Operação |
 | --- | --- | --- |
@@ -45,4 +47,4 @@ O projeto mantém a configuração atual de atualização JPA para desenvolvimen
 
 Execute `mvnw.cmd test` com Java 21. Os testes carregam `src/test/resources/application.properties`, usando somente H2 em memória e um segredo exclusivo de testes. Não precisam de `.env` e não acessam o Supabase.
 
-`PacienteIntegracaoTest` cobre HTTP com login/JWT real, permissões, cadastro rápido, normalização e validação, edição, filtros, inativação/reativação, prontuário único, CPF duplicado inclusive em paralelo e a sequência agenda → atendimento → encerramento com os mesmos vínculos.
+`PacienteIntegracaoTest` cobre HTTP com login/JWT real, permissões, origem permitida/bloqueada e preflight CORS, cadastro rápido, normalização e validação, edição, filtros, inativação/reativação, prontuário único, CPF duplicado inclusive em paralelo e a sequência agenda → atendimento → encerramento com os mesmos vínculos.

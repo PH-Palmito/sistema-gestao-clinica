@@ -61,7 +61,7 @@ class PacienteIntegracaoTest {
 
     private HttpResponse<String> request(String metodo, String path, String token, String body) throws Exception {
         var builder = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).timeout(Duration.ofSeconds(20))
-            .header("Content-Type", "application/json");
+            .header("Content-Type", "application/json").header("Origin", "http://localhost:4200");
         if (token != null) builder.header("Authorization", "Bearer " + token);
         return client.send(builder.method(metodo, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
     }
@@ -97,6 +97,21 @@ class PacienteIntegracaoTest {
         assertEquals(id, ok("GET", "/api/pacientes/" + id, profissional, null, 200).get("idPaciente").asLong());
         Long logs = tx.execute(s -> em.createQuery("select count(l) from LogAdministrativo l where l.entidadeLog='PACIENTE' and l.idEntidadeLog=:id", Long.class).setParameter("id", id).getSingleResult());
         assertEquals(1L, logs.longValue());
+    }
+
+    @Test void preservaValidacaoDeOrigemDaMain() throws Exception {
+        URI url = URI.create("http://localhost:" + port + "/api/pacientes");
+        var semOrigem = client.send(HttpRequest.newBuilder(url).header("Authorization", "Bearer " + admin).GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(403, semOrigem.statusCode());
+        var origemInvalida = client.send(HttpRequest.newBuilder(url).header("Authorization", "Bearer " + admin)
+            .header("Origin", "http://origem-invalida.example").GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(403, origemInvalida.statusCode());
+        var preflight = client.send(HttpRequest.newBuilder(url).header("Origin", "http://localhost:4200")
+            .header("Access-Control-Request-Method", "GET").header("Access-Control-Request-Headers", "Authorization")
+            .method("OPTIONS", HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, preflight.statusCode());
+        assertEquals("http://localhost:4200", preflight.headers().firstValue("Access-Control-Allow-Origin").orElse(""));
+        ok("GET", "/api/pacientes", admin, null, 200);
     }
 
     @Test void edicaoEInativacaoPreservamAgendaProntuarioEAtendimento() throws Exception {
