@@ -14,6 +14,8 @@ import clinica.sistemaGestao.security.annotation.ExigirPerfil;
 import clinica.sistemaGestao.security.annotation.PerfilNome;
 import clinica.sistemaGestao.usuario.repository.UsuarioRepository;
 import clinica.sistemaGestao.security.service.UsuarioAutenticadoService;
+import clinica.sistemaGestao.usuario.dto.EscalaTrabalhoResponse;
+import clinica.sistemaGestao.usuario.service.EscalaTrabalhoService;
 import java.time.LocalDateTime;
 
 @Service
@@ -24,6 +26,7 @@ public class AgendamentoService {
     private final PacienteService pacientes;
     private final UsuarioRepository usuarioRepository;
     private final UsuarioAutenticadoService usuarioAutenticado;
+    private final EscalaTrabalhoService escalaTrabalho;
 
     @ExigirPerfil({PerfilNome.ADMINISTRADOR, PerfilNome.ATENDENTE})
     @Transactional
@@ -35,6 +38,8 @@ public class AgendamentoService {
             throw new IllegalArgumentException("COLABORADOR JÁ POSSUI AGENDAMENTO NESSE HORÁRIO");
         if (!(usuario instanceof Colaborador colaborador)) throw new IllegalArgumentException("SELECIONE UM COLABORADOR DE SAÚDE");
         if (!Boolean.TRUE.equals(colaborador.getStatusUsuario())) throw new IllegalArgumentException("COLABORADOR INATIVO");
+        if (!escalaTrabalho.atendeNoHorario(colaborador.getIdUsuario(), dto.diaAgendamento(), dto.horarioAgendamento()))
+            throw new IllegalArgumentException("COLABORADOR NÃO ATENDE NESSE DIA E HORÁRIO DE ACORDO COM A ESCALA");
         Agendamento a = new Agendamento();
         a.setPaciente(pacientes.obterAtivo(dto.idPaciente()));
         a.setColaborador(colaborador);
@@ -56,12 +61,29 @@ public class AgendamentoService {
             .map(AgendamentoResponse::from).toList();
     }
 
-    public record ProfissionalResponse(Long idUsuario, String nomeUsuario) {}
+    public record ProfissionalResponse(Long idUsuario, String nomeUsuario, String especialidade, String tipoConselho) {}
 
     @ExigirPerfil({PerfilNome.ADMINISTRADOR, PerfilNome.ATENDENTE})
     public List<ProfissionalResponse> profissionais() {
         return usuarioRepository.findAll().stream().filter(u -> u instanceof Colaborador && Boolean.TRUE.equals(u.getStatusUsuario()))
-            .map(u -> new ProfissionalResponse(u.getIdUsuario(), u.getNomeUsuario())).toList();
+            .map(u -> (Colaborador) u)
+            .map(c -> new ProfissionalResponse(c.getIdUsuario(), c.getNomeUsuario(), c.getEspecialidade(), c.getTipoConselho())).toList();
+    }
+
+    // horários de atendimento do colaborador no dia e horários já reservados (exceto cancelados)
+    @ExigirPerfil({PerfilNome.ADMINISTRADOR, PerfilNome.ATENDENTE, PerfilNome.COLABORADOR})
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public DisponibilidadeResponse disponibilidade(Long idColaborador, LocalDate dia) {
+        Usuario usuario = usuarioRepository.findById(idColaborador).orElseThrow(() -> new RecursoNaoEncontradoException("COLABORADOR NÃO ENCONTRADO"));
+        if (!(usuario instanceof Colaborador colaborador)) throw new IllegalArgumentException("SELECIONE UM COLABORADOR DE SAÚDE");
+        List<EscalaTrabalhoResponse> horarios = escalaTrabalho.horariosDoDia(idColaborador, dia).stream().map(EscalaTrabalhoResponse::from).toList();
+        List<java.time.LocalTime> ocupados = agendamentos.findByDiaAgendamentoOrderByHorarioAgendamento(dia).stream()
+            .filter(a -> a.getColaborador().getIdUsuario().equals(idColaborador))
+            .filter(a -> !"CANCELADO".equalsIgnoreCase(a.getStatusAgendamento().getNomeStatus()))
+            .map(Agendamento::getHorarioAgendamento).toList();
+        boolean possuiEscala = escalaTrabalho.possuiEscala(idColaborador);
+        return new DisponibilidadeResponse(colaborador.getIdUsuario(), colaborador.getNomeUsuario(), dia, DiaSemana.de(dia),
+            possuiEscala, !possuiEscala || !horarios.isEmpty(), horarios, ocupados);
     }
 
     public Agendamento obterParaAtualizar(Long id) {

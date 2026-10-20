@@ -21,5 +21,7 @@ public class AgendamentoController {
     }
     @GetMapping public List<AgendamentoResponse> listar(@RequestParam(required = false) LocalDate dia) { return service.listar(dia); }
     @GetMapping("/profissionais") public List<AgendamentoService.ProfissionalResponse> profissionais() { return service.profissionais(); }
+    @GetMapping("/profissionais/{idColaborador}/disponibilidade") public DisponibilidadeResponse disponibilidade(@PathVariable Long idColaborador,
+        @RequestParam LocalDate dia) { return service.disponibilidade(idColaborador, dia); }
     @PatchMapping("/{id}/cancelar") public AgendamentoResponse cancelar(@PathVariable Long id) { return service.cancelar(id); }
 }
