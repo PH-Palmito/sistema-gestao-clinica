@@ -84,3 +84,15 @@ export function formatarDuracao(minutos: number) {
   if (!h) return `${m} min`;
   return m ? `${h} h ${m} min` : `${h} h`;
 }
+
+// ---------- Orientações de enfermagem ----------
+export const ROTULO_TIPO_ORIENTACAO: Record<string, string> = {
+  MEDICACAO: "Medicação",
+  CURATIVO: "Curativo",
+  ALIMENTACAO: "Alimentação",
+  HIGIENE: "Higiene",
+  REPOUSO_E_ATIVIDADE: "Repouso e atividade",
+  SINAIS_DE_ALERTA: "Sinais de alerta",
+  RETORNO: "Retorno",
+  OUTRA: "Outra",
+};

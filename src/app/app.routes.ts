@@ -121,6 +121,12 @@ export const routes: Routes = [
         title: 'Usuários | Gestão Clínica',
         loadComponent: () => import('./paginas/usuarios/usuarios').then((m) => m.Usuarios),
       },
+      {
+        path: 'orientacoes',
+        canActivate: [perfisGuard(...TELAS.orientacoes)],
+        title: 'Orientações de enfermagem | Gestão Clínica',
+        loadComponent: () => import('./paginas/orientacoes/orientacoes').then((m) => m.Orientacoes),
+      },
     ],
   },
   { path: '**', redirectTo: '' },
