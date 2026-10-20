@@ -6,7 +6,9 @@ public record ColaboradorResponse(
 
 		String especialidade,
 
-		String tipoConselho
+		String tipoConselho,
+
+		Integer cargaHorariaSemanal
 
 ) {
 }

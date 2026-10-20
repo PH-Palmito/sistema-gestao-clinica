@@ -50,6 +50,7 @@ public class UsuarioService {
 	private final PasswordEncoder passwordEncoder;
 	private final LogAdministrativoService logService;
 	private final UsuarioAutenticadoService usuarioAutenticadoService;
+	private final EscalaTrabalhoService escalaTrabalhoService;
 
 	// BUSCAR PELO CPF
 	public Usuario buscarViaCPF(String cpf) {
@@ -156,6 +157,11 @@ public class UsuarioService {
 			colaborador.setNumeroConselho(dto.colaborador().numeroConselho());
 			colaborador.setEspecialidade(dto.colaborador().especialidade());
 			colaborador.setTipoConselho(dto.colaborador().tipoConselho());
+
+			if (dto.colaborador().cargaHorariaSemanal() != null) {
+				escalaTrabalhoService.validarCargaHoraria(colaborador, dto.colaborador().cargaHorariaSemanal());
+				colaborador.setCargaHorariaSemanal(dto.colaborador().cargaHorariaSemanal());
+			}
 		}
 
 		usuario = repository.save(usuario);
