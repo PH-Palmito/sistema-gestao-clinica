@@ -16,7 +16,7 @@ import { PacienteResponse } from '../../core/api/modelos';
 export class FormPaciente implements OnInit {
   private readonly api = inject(PacientesApi);
   private readonly toaster = inject(Toaster);
-  readonly salvo = output<void>();
+  readonly salvo = output<PacienteResponse>();
   readonly cancelado = output<void>();
   readonly paciente = input<PacienteResponse | null>(null);
   private readonly modelo = signal<PacienteModelo>(valoresIniciais());
@@ -36,12 +36,13 @@ export class FormPaciente implements OnInit {
         try {
           const paciente = this.paciente();
           const dados = paraRequest(this.modelo());
-          if (paciente) await this.api.atualizar(paciente.idPaciente, dados);
-          else await this.api.criar(dados);
+          const salvo = paciente
+            ? await this.api.atualizar(paciente.idPaciente, dados)
+            : await this.api.criar(dados);
           this.toaster.sucesso(
             paciente ? 'Paciente atualizado' : 'Paciente cadastrado e prontuário criado',
           );
-          this.salvo.emit();
+          this.salvo.emit(salvo);
           return null;
         } catch (e) {
           const erro = lerErro(e);

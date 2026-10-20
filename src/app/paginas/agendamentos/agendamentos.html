@@ -1,41 +1,12 @@
 <app-cabecalho-pagina
   titulo="Agendamentos"
-  descricao="Cadastre pacientes e organize a agenda dos profissionais."
+  descricao="Organize a agenda e marque consultas com os profissionais."
 />
 
 @if (podeAgendar()) {
-  <div class="grid gap-6 xl:grid-cols-2">
+  <div>
     <form
-      class="rounded-2xl border border-line bg-surface p-5"
-      (submit)="cadastrarPaciente(); $event.preventDefault()"
-    >
-      <h2 class="font-display text-xl font-semibold">Novo paciente</h2>
-      <div class="mt-4 grid gap-3 sm:grid-cols-2">
-        <input
-          class="campo"
-          aria-label="Nome completo"
-          placeholder="Nome completo"
-          [value]="pacienteNome"
-          (input)="pacienteNome = $any($event.target).value"
-          required
-        />
-        <input
-          class="campo"
-          aria-label="CPF do paciente"
-          placeholder="CPF (somente números)"
-          pattern="[0-9]{11}"
-          maxlength="11"
-          [value]="pacienteCpf"
-          (input)="pacienteCpf = $any($event.target).value"
-          required
-        />
-      </div>
-      <button class="btn btn-secundario mt-4" type="submit" [disabled]="salvando()">
-        Cadastrar paciente
-      </button>
-    </form>
-
-    <form
+      ngNativeValidate
       class="rounded-2xl border border-line bg-surface p-5"
       (submit)="agendar(); $event.preventDefault()"
     >
@@ -45,22 +16,35 @@
       }
       @if (pacientes.error()) {
         <p role="alert" class="text-danger">Não foi possível carregar os pacientes.</p>
+        <button type="button" class="btn btn-secundario" (click)="pacientes.reload()">
+          Tentar novamente
+        </button>
       }
       <div class="mt-4 grid gap-3 sm:grid-cols-2">
-        <select
-          class="campo"
-          aria-label="Paciente"
-          [value]="idPaciente"
-          (change)="idPaciente = $any($event.target).value"
-          required
-        >
-          <option value="">Paciente</option>
-          @for (p of pacientes.hasValue() ? pacientes.value() : []; track p.idPaciente) {
-            <option [value]="p.idPaciente">
-              {{ p.nomePaciente }} — {{ formatarCpf(p.cpfPaciente) }}
-            </option>
-          }
-        </select>
+        <div class="flex flex-wrap items-center gap-2 sm:col-span-2">
+          <select
+            class="campo min-w-0 flex-1"
+            aria-label="Paciente"
+            name="paciente"
+            [(ngModel)]="idPaciente"
+            required
+          >
+            <option value="">Paciente</option>
+            @for (p of pacientes.hasValue() ? pacientes.value() : []; track p.idPaciente) {
+              <option [value]="p.idPaciente">
+                {{ p.nomePaciente }} — {{ formatarCpf(p.cpfPaciente) }}
+              </option>
+            }
+          </select>
+          <button
+            type="button"
+            class="btn btn-secundario"
+            [disabled]="pacientes.isLoading() || !!pacientes.error()"
+            (click)="formPacienteAberto.set(true)"
+          >
+            + Novo paciente
+          </button>
+        </div>
         <select
           class="campo"
           aria-label="Profissional"
@@ -96,6 +80,19 @@
     </form>
   </div>
 }
+<app-gaveta
+  [aberto]="formPacienteAberto()"
+  titulo="Novo paciente"
+  descricao="Cadastre o paciente para selecioná-lo nesta consulta."
+  (fechar)="formPacienteAberto.set(false)"
+>
+  @if (formPacienteAberto()) {
+    <app-form-paciente
+      (salvo)="aoCadastrarPaciente($event)"
+      (cancelado)="formPacienteAberto.set(false)"
+    />
+  }
+</app-gaveta>
 <div class="mt-8 flex items-center gap-3">
   <label class="text-sm font-bold" for="dia">Agenda do dia</label
   ><input
