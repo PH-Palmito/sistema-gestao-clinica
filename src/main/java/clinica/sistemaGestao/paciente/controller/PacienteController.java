@@ -18,5 +18,12 @@ public class PacienteController {
         PacienteResponse paciente = service.criar(dto);
         return ResponseEntity.created(URI.create("/api/pacientes/" + paciente.idPaciente())).body(paciente);
     }
-    @GetMapping public List<PacienteResponse> listar() { return service.listar(); }
+    @GetMapping public List<PacienteResponse> listar(@RequestParam(required = false) Boolean ativo,
+            @RequestParam(required = false) String busca) { return service.listar(ativo, busca); }
+    @GetMapping("/{id}") public PacienteResponse buscarPorId(@PathVariable Long id) { return service.buscarPorId(id); }
+    @PutMapping("/{id}") public PacienteResponse atualizar(@PathVariable Long id, @RequestBody @Valid PacienteRequest dto) {
+        return service.atualizar(id, dto);
+    }
+    @DeleteMapping("/{id}") public PacienteResponse inativar(@PathVariable Long id) { return service.inativar(id); }
+    @PatchMapping("/{id}/reativar") public PacienteResponse reativar(@PathVariable Long id) { return service.reativar(id); }
 }

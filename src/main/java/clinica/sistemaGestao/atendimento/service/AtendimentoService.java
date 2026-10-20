@@ -46,6 +46,7 @@ public class AtendimentoService {
     }
 
     @ExigirPerfil({PerfilNome.ADMINISTRADOR, PerfilNome.COLABORADOR})
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public List<AtendimentoResponse> listar() {
         Usuario logado = usuarioAutenticado.obterUsuario();
         List<Atendimento> lista = logado instanceof Colaborador
