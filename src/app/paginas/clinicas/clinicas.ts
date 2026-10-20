@@ -50,7 +50,7 @@ export class Clinicas {
     return todas.filter(
       (c) =>
         c.razaoSocial.toLowerCase().includes(termo) ||
-        c.nomeFantasia.toLowerCase().includes(termo) ||
+        (c.nomeFantasia ?? '').toLowerCase().includes(termo) ||
         (digitos !== '' && c.cnpj.includes(digitos)) ||
         (c.cidadeClinica ?? '').toLowerCase().includes(termo),
     );
