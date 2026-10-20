@@ -2,6 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { form, required, submit, validate } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { lerErro } from '../../core/api/erros';
+import { rotaInicial } from '../../core/auth/permissoes';
 import { Sessao } from '../../core/auth/sessao';
 import { formatarCpf, somenteDigitos } from '../../core/formatacao';
 import { Campo } from '../../shared/campo';
@@ -50,7 +51,7 @@ export class Login {
       const { cpf, senha } = this.modelo();
       try {
         await this.sessao.entrar({ cpf: somenteDigitos(cpf), senha });
-        await this.router.navigate(['/painel']);
+        await this.router.navigateByUrl(rotaInicial(this.sessao.perfis()));
       } catch (e) {
         const { status, mensagem } = lerErro(e);
         this.erro.set(status === 401 ? 'CPF ou senha incorretos. Confira os dados e tente de novo.' : mensagem);
