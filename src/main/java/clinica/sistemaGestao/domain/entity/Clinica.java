@@ -22,6 +22,7 @@ public class Clinica {
 	private Long idClinica;
 	
 	private String razaoSocial;
+    private String nomeFantasia;
 	@Column(nullable = false,unique=true)
 	private String cnpj;
 	private String ruaClinica;
@@ -31,6 +32,8 @@ public class Clinica {
     private String cidadeClinica;
 
     private String estadoClinica;
+
+    private String motivoInativacao;
 
     private String paisClinica;
 
@@ -59,6 +62,6 @@ public class Clinica {
     private LocalDate dataCadastroClinica;
 
     private Boolean statusClinica;
-	
+
 	
 }
