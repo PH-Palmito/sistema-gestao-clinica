@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Tela, podeAbrir } from '../core/auth/permissoes';
 import { Sessao } from '../core/auth/sessao';
 import { formatarCpf } from '../core/formatacao';
 import { Toaster } from '../core/toast';
@@ -8,27 +9,31 @@ import { Icone } from '../shared/icone';
 import { NomeIcone } from '../shared/icones';
 
 interface ItemMenu {
-  rota: string;
+  rota: Tela; // mesma chave do mapa TELAS (core/auth/permissoes.ts)
   rotulo: string;
   icone: NomeIcone;
 }
 
-// Para adicionar uma tela nova ao menu, basta incluir aqui (e a rota em app.routes.ts).
+// Itens do menu. Cada um só aparece para quem pode abrir a tela (mapa TELAS).
 const MENU: ItemMenu[] = [
-  { rota: '/painel', rotulo: 'Painel', icone: 'layout-dashboard' },
-  { rota: '/clinicas', rotulo: 'Clínicas', icone: 'building-2' },
-  { rota: '/setores', rotulo: 'Setores', icone: 'network' },
-  { rota: '/convenios', rotulo: 'Convênios', icone: 'handshake' },
-  { rota: '/agendamentos', rotulo: 'Agendamentos', icone: 'layout-dashboard' },
-  { rota: '/atendimentos', rotulo: 'Atendimentos', icone: 'heart-pulse' },
-  { rota: '/pacientes', rotulo: 'Pacientes', icone: 'user-round' },
-  { rota: '/logs', rotulo: 'Histórico', icone: 'scroll-text' },
+  { rota: 'painel', rotulo: 'Painel', icone: 'layout-dashboard' },
+  { rota: 'agendamentos', rotulo: 'Agendamentos', icone: 'calendar-days' },
+  { rota: 'atendimentos', rotulo: 'Atendimentos', icone: 'stethoscope' },
+  { rota: 'pacientes', rotulo: 'Pacientes', icone: 'user-round' },
+  { rota: 'orientacoes', rotulo: 'Orientações de enfermagem', icone: 'clipboard-list' },
+  { rota: 'usuarios', rotulo: 'Usuários', icone: 'users' },
+  { rota: 'clinicas', rotulo: 'Clínicas', icone: 'building-2' },
+  { rota: 'setores', rotulo: 'Setores', icone: 'network' },
+  { rota: 'convenios', rotulo: 'Convênios', icone: 'handshake' },
+  { rota: 'logs', rotulo: 'Histórico', icone: 'scroll-text' },
+  { rota: 'minha-escala', rotulo: 'Minha escala', icone: 'calendar-clock' },
+  { rota: 'meus-dados', rotulo: 'Meus dados', icone: 'key-round' },
 ];
 
-const ROTULO_PERFIL: Record<string, string> = {
-  ROLE_ADMINISTRADOR: 'Administrador',
-  ROLE_COLABORADOR: 'Colaborador',
-  ROLE_ATENDENTE: 'Atendente',
+export const ROTULO_PERFIL: Record<string, string> = {
+  ADMINISTRADOR: 'Administrador',
+  COLABORADOR: 'Profissional de saúde',
+  ATENDENTE: 'Atendente',
 };
 
 @Component({
@@ -57,7 +62,7 @@ export class Shell {
   private readonly router = inject(Router);
   private readonly toaster = inject(Toaster);
 
-  protected readonly menu = MENU;
+  protected readonly menu = computed(() => MENU.filter((item) => podeAbrir(this.sessao.perfis(), item.rota)));
   protected readonly menuAberto = signal(false);
   protected readonly dados = this.sessao.dados;
 
@@ -82,13 +87,13 @@ export class Shell {
     });
   }
 
-  protected cpf(): string {
-    return formatarCpf(this.dados()?.cpf);
+  /** Nome (de /api/usuarios/me) ou, enquanto não carregou, o CPF do token. */
+  protected nome(): string {
+    return this.sessao.usuario()?.nomeUsuario ?? formatarCpf(this.dados()?.cpf);
   }
 
   protected perfis(): string {
-    const perfis = this.dados()?.perfis ?? [];
-    return perfis.map((p) => ROTULO_PERFIL[p] ?? p).join(', ') || 'Sem perfil';
+    return this.sessao.perfis().map((p) => ROTULO_PERFIL[p] ?? p).join(', ') || 'Sem perfil';
   }
 
   protected sair() {
