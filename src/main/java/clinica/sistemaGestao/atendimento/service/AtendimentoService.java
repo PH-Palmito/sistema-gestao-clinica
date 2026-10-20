@@ -34,7 +34,7 @@ public class AtendimentoService {
         if (!agendamento.getColaborador().getIdUsuario().equals(colaborador.getIdUsuario())) throw new IllegalArgumentException("AGENDAMENTO NÃO PERTENCE AO COLABORADOR LOGADO");
         if (!"AGENDADO".equalsIgnoreCase(agendamento.getStatusAgendamento().getNomeStatus())) throw new IllegalArgumentException("AGENDAMENTO NÃO ESTÁ DISPONÍVEL PARA ATENDIMENTO");
         if (atendimentos.existsByAgendamento_IdAgendamento(dto.idAgendamento())) throw new IllegalArgumentException("AGENDAMENTO JÁ POSSUI ATENDIMENTO");
-        Prontuario prontuario = prontuarios.findByPaciente_IdPaciente(agendamento.getPaciente().getIdPaciente()).orElseThrow(() -> new RecursoNaoEncontradoException("PRONTUÁRIO NÃO ENCONTRADO"));
+        Prontuario prontuario = prontuarios.buscarPorPacienteParaAtualizar(agendamento.getPaciente().getIdPaciente()).orElseThrow(() -> new RecursoNaoEncontradoException("PRONTUÁRIO NÃO ENCONTRADO"));
         if (!Boolean.TRUE.equals(prontuario.getStatusProntuario())) throw new IllegalArgumentException("PRONTUÁRIO INATIVO");
         Atendimento atendimento = new Atendimento();
         atendimento.setAgendamento(agendamento); atendimento.setPaciente(agendamento.getPaciente()); atendimento.setColaborador(colaborador);

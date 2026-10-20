@@ -2,6 +2,8 @@ package clinica.sistemaGestao.domain.entity;
 
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import jakarta.persistence.Column;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -28,6 +30,10 @@ public class Prontuario {
     private LocalDate dataCadastroProntuario;
 
     private Boolean statusProntuario = true;
+
+    @Column(length = 500)
+    private String motivoInativacaoProntuario;
+    private LocalDateTime dataInativacaoProntuario;
 
     @OneToOne(optional = false)
     @JoinColumn(
