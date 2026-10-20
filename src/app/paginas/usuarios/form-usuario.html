@@ -1,0 +1,100 @@
+<form (submit)="salvar($event)" novalidate class="space-y-8">
+  <fieldset>
+    <legend class="float-left mb-4 w-full font-display text-lg font-semibold">Identificação</legend>
+    <div class="clear-both grid gap-4 sm:grid-cols-6">
+      <app-campo class="sm:col-span-6" rotulo="Nome completo" [campo]="f.nomeUsuario" autocompletar="off" />
+      @if (ehEdicao()) {
+        <div class="sm:col-span-3">
+          <p class="mb-1.5 text-sm font-bold">CPF</p>
+          <p class="rounded-lg border border-line bg-paper px-3 py-2.5 tabular-nums text-ink-soft">
+            {{ formatarCpf(usuario()?.cpfUsuario) }}
+          </p>
+        </div>
+      } @else {
+        <app-campo class="sm:col-span-3" rotulo="CPF" [campo]="f.cpfUsuario" modoTeclado="numeric" dica="Somente números" />
+      }
+      <app-campo class="sm:col-span-3" rotulo="Função" [campo]="f.funcaoUsuario" dica="Ex.: Recepcionista, Médico" />
+      <app-campo class="sm:col-span-3" rotulo="E-mail" tipo="email" [campo]="f.emailUsuario" />
+      <app-campo class="sm:col-span-3" rotulo="Telefone" tipo="tel" [campo]="f.telefoneUsuario" />
+    </div>
+  </fieldset>
+
+  <fieldset class="border-t border-line pt-6">
+    <legend class="float-left mb-4 w-full font-display text-lg font-semibold">Lotação</legend>
+    <div class="clear-both grid gap-4 sm:grid-cols-6">
+      <app-campo-selecao class="sm:col-span-3" rotulo="Clínica" [campo]="f.idClinica" [opcoes]="opcoesClinica()" vazio="Selecione a clínica" />
+      <app-campo-selecao
+        class="sm:col-span-3"
+        rotulo="Setor"
+        [campo]="f.idSetor"
+        [opcoes]="opcoesSetor()"
+        [vazio]="opcoesSetor().length ? 'Sem setor' : 'Nenhum setor nesta clínica'"
+      />
+    </div>
+  </fieldset>
+
+  <fieldset class="border-t border-line pt-6">
+    <legend class="float-left mb-1 w-full font-display text-lg font-semibold">Perfis de acesso</legend>
+    <p class="clear-both mb-4 text-sm text-ink-soft">Um usuário pode ter mais de um perfil.</p>
+    <div class="grid gap-3 sm:grid-cols-3">
+      @for (p of perfisOpcoes; track p.valor) {
+        <label
+          class="flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors"
+          [class]="modelo().perfis.includes(p.valor) ? 'border-pine bg-pine-wash' : 'border-line bg-surface'"
+          [class.cursor-not-allowed]="perfilTravado(p.valor)"
+          [class.opacity-70]="perfilTravado(p.valor)"
+        >
+          <input
+            type="checkbox"
+            class="mt-1 size-4 accent-[var(--pine)]"
+            [checked]="modelo().perfis.includes(p.valor)"
+            [disabled]="perfilTravado(p.valor)"
+            (change)="alternarPerfil(p.valor, $any($event.target).checked)"
+          />
+          <span>
+            <span class="block font-bold">{{ p.rotulo }}</span>
+            <span class="block text-xs text-ink-soft">{{ p.descricao }}</span>
+          </span>
+        </label>
+      }
+    </div>
+    @if (erroPerfis(); as mensagem) {
+      <p class="mt-2 text-xs text-danger" role="alert">{{ mensagem }}</p>
+    }
+    @if (ehEdicao()) {
+      <p class="mt-2 text-xs text-ink-soft">O perfil de profissional de saúde só pode ser definido no cadastro.</p>
+    }
+  </fieldset>
+
+  @if (colaborador()) {
+    <fieldset class="border-t border-line pt-6" animate.enter="anim-surgir">
+      <legend class="float-left mb-4 w-full font-display text-lg font-semibold">Dados profissionais</legend>
+      <div class="clear-both grid gap-4 sm:grid-cols-6">
+        <app-campo-selecao class="sm:col-span-2" rotulo="Conselho" [campo]="f.tipoConselho" [opcoes]="conselhos" vazio="Selecione" />
+        <app-campo class="sm:col-span-2" rotulo="Número do conselho" [campo]="f.numeroConselho" />
+        <app-campo class="sm:col-span-2" rotulo="Carga semanal (horas)" [campo]="f.cargaHorariaSemanal" modoTeclado="numeric" dica="De 1 a 168" />
+        <app-campo class="sm:col-span-6" rotulo="Especialidade" [campo]="f.especialidade" dica="Ex.: Clínico geral, Enfermagem" />
+      </div>
+    </fieldset>
+  }
+
+  @if (!ehEdicao()) {
+    <fieldset class="border-t border-line pt-6">
+      <legend class="float-left mb-4 w-full font-display text-lg font-semibold">Senha inicial</legend>
+      <div class="clear-both grid gap-4 sm:grid-cols-6">
+        <app-campo class="sm:col-span-3" rotulo="Senha" tipo="password" [campo]="f.senha" autocompletar="new-password" dica="Pelo menos 8 caracteres" />
+        <app-campo class="sm:col-span-3" rotulo="Repita a senha" tipo="password" [campo]="f.confirmacaoSenha" autocompletar="new-password" />
+      </div>
+    </fieldset>
+  }
+
+  <div class="sticky bottom-0 -mx-6 -mb-6 flex justify-end gap-2 border-t border-line bg-paper px-6 py-4">
+    <button type="button" class="btn btn-secundario" (click)="cancelado.emit()">Cancelar</button>
+    <button type="submit" class="btn btn-primario" [disabled]="salvando()">
+      @if (salvando()) {
+        <app-icone nome="loader-circle" class="size-4 animate-spin" />
+      }
+      {{ ehEdicao() ? 'Salvar alterações' : 'Cadastrar usuário' }}
+    </button>
+  </div>
+</form>

@@ -81,7 +81,17 @@
                 rotuloInativo="Finalizado"
               />
             </td>
-            <td class="px-5 py-4">
+            <td class="flex flex-wrap justify-end gap-2 px-5 py-4">
+              @if (podeVerOrientacoes() && idPacienteDo(a); as idPaciente) {
+                <a
+                  class="btn btn-fantasma"
+                  [routerLink]="['/pacientes', idPaciente, 'prontuario']"
+                  [queryParams]="{ atendimento: a.idAtendimento }"
+                  [attr.aria-label]="'Orientações de enfermagem de ' + a.nomePaciente"
+                >
+                  Orientações
+                </a>
+              }
               @if (a.statusAtendimento && podeAtender()) {
                 <button
                   class="btn btn-secundario"

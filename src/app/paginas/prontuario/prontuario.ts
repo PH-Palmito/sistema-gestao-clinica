@@ -1,12 +1,14 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { ACOES, permite } from '../../core/auth/permissoes';
 import { Sessao } from '../../core/auth/sessao';
 import { Pagina, AtendimentoResponse } from '../../core/api/modelos';
 import { lerErro } from '../../core/api/erros';
 import { formatarCpf, formatarData, formatarDataHora } from '../../core/formatacao';
 import { Toaster } from '../../core/toast';
 import { Gaveta } from '../../shared/gaveta';
+import { ListaOrientacoes } from '../orientacoes/lista-orientacoes';
 import { CabecalhoPagina, StatusBadge, EstadoVazio } from '../../shared/ui';
 import {
   ProntuarioApi,
@@ -18,11 +20,15 @@ import {
 
 @Component({
   selector: 'app-prontuario',
-  imports: [RouterLink, Gaveta, CabecalhoPagina, StatusBadge, EstadoVazio],
+  imports: [RouterLink, Gaveta, CabecalhoPagina, StatusBadge, EstadoVazio, ListaOrientacoes],
   templateUrl: './prontuario.html',
 })
 export class Prontuario {
   readonly idPaciente = input.required<string>();
+  /** ?atendimento=ID (atalho vindo da tela de atendimentos): abre direto nas orientações daquele atendimento. */
+  readonly atendimento = input<string>();
+  protected readonly idPacienteNumero = computed(() => Number(this.idPaciente()));
+  protected readonly idAtendimentoAtalho = computed(() => (this.atendimento() ? Number(this.atendimento()) : null));
   private readonly api = inject(ProntuarioApi);
   private readonly sessao = inject(Sessao);
   private readonly toaster = inject(Toaster);
@@ -30,12 +36,12 @@ export class Prontuario {
   protected readonly voltar = this.router.url.startsWith('/preview/')
     ? '/preview/pacientes'
     : '/pacientes';
-  protected readonly administrador = computed(() => this.sessao.temPerfil('ADMINISTRADOR'));
+  protected readonly administrador = computed(() => permite(this.sessao, ACOES.alterarStatusProntuario));
   protected readonly podeConvenio = computed(
-    () => this.administrador() || this.sessao.temPerfil('ATENDENTE'),
+    () => permite(this.sessao, ACOES.vincularConvenioProntuario),
   );
   protected readonly podeClinico = computed(
-    () => this.administrador() || this.sessao.temPerfil('COLABORADOR'),
+    () => permite(this.sessao, ACOES.verConteudoClinico),
   );
   protected readonly pagina = signal(0);
   protected readonly prontuario = httpResource<ProntuarioResponse>(() =>
@@ -70,6 +76,14 @@ export class Prontuario {
   protected readonly formatarDataHora = formatarDataHora;
 
   constructor() {
+    // Atalho do atendimento: depois de carregar o prontuário, rola até as orientações.
+    let rolou = false;
+    effect(() => {
+      if (!rolou && this.idAtendimentoAtalho() && this.prontuario.hasValue() && this.podeClinico()) {
+        rolou = true;
+        setTimeout(() => document.getElementById('orientacoes')?.scrollIntoView({ behavior: 'smooth' }), 150);
+      }
+    });
     effect(() => {
       this.idPaciente();
       this.pagina.set(0);

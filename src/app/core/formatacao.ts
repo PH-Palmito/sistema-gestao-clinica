@@ -38,6 +38,7 @@ export const ROTULO_ACAO: Record<string, string> = {
   REATIVACAO: "Reativação",
 };
 
+// Entidades registradas no log administrativo (entidadeLog). Plural: usado no resumo do Painel.
 export const ROTULO_ENTIDADE: Record<string, string> = {
   CLINICA: "Clínicas",
   SETOR: "Setores",
@@ -45,4 +46,78 @@ export const ROTULO_ENTIDADE: Record<string, string> = {
   USUARIO: "Usuários",
   PACIENTE: "Pacientes",
   PRONTUARIO: "Prontuários",
+  ESCALA_TRABALHO: "Escalas de trabalho",
+  ORIENTACAO_ENFERMAGEM: "Orientações de enfermagem",
+  MEDICAMENTO: "Medicamentos",
+};
+
+// Singular: usado em cada linha do Histórico.
+export const ROTULO_ENTIDADE_ITEM: Record<string, string> = {
+  CLINICA: "Clínica",
+  SETOR: "Setor",
+  CONVENIO: "Convênio",
+  USUARIO: "Usuário",
+  PACIENTE: "Paciente",
+  PRONTUARIO: "Prontuário",
+  ESCALA_TRABALHO: "Escala de trabalho",
+  ORIENTACAO_ENFERMAGEM: "Orientação de enfermagem",
+  MEDICAMENTO: "Medicamento",
+};
+
+/** Nome legível de uma entidade do log; entidades novas do back viram "Movimentacao estoque" em vez do código. */
+export function rotuloEntidade(chave: string, plural = false): string {
+  const conhecido = (plural ? ROTULO_ENTIDADE : ROTULO_ENTIDADE_ITEM)[chave];
+  if (conhecido) return conhecido;
+  const texto = chave.toLowerCase().replace(/_/g, " ");
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+export const ROTULO_PERFIL: Record<string, string> = {
+  ADMINISTRADOR: "Administrador",
+  ATENDENTE: "Atendente",
+  COLABORADOR: "Profissional de saúde",
+};
+
+// ---------- Escala de trabalho ----------
+export const DIAS_SEMANA = ["SEGUNDA", "TERCA", "QUARTA", "QUINTA", "SEXTA", "SABADO", "DOMINGO"] as const;
+
+export const ROTULO_DIA: Record<string, string> = {
+  SEGUNDA: "Segunda-feira",
+  TERCA: "Terça-feira",
+  QUARTA: "Quarta-feira",
+  QUINTA: "Quinta-feira",
+  SEXTA: "Sexta-feira",
+  SABADO: "Sábado",
+  DOMINGO: "Domingo",
+};
+
+export const ROTULO_TURNO: Record<string, string> = {
+  MANHA: "Manhã",
+  TARDE: "Tarde",
+  NOITE: "Noite",
+};
+
+/** "08:00:00" -> "08:00" (LocalTime do back). */
+export function formatarHora(valor?: string | null) {
+  return valor ? valor.slice(0, 5) : "";
+}
+
+/** 510 -> "8 h 30 min"; 480 -> "8 h". */
+export function formatarDuracao(minutos: number) {
+  const h = Math.floor(minutos / 60);
+  const m = minutos % 60;
+  if (!h) return `${m} min`;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
+// ---------- Orientações de enfermagem ----------
+export const ROTULO_TIPO_ORIENTACAO: Record<string, string> = {
+  MEDICACAO: "Medicação",
+  CURATIVO: "Curativo",
+  ALIMENTACAO: "Alimentação",
+  HIGIENE: "Higiene",
+  REPOUSO_E_ATIVIDADE: "Repouso e atividade",
+  SINAIS_DE_ALERTA: "Sinais de alerta",
+  RETORNO: "Retorno",
+  OUTRA: "Outra",
 };

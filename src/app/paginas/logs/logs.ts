@@ -2,93 +2,102 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, signal } from '@angular/core';
 import { lerErro } from '../../core/api/erros';
 import { AcaoAdministrativa, LogAdministrativoResponse, Pagina } from '../../core/api/modelos';
-import { formatarCpf, formatarDataHora, ROTULO_ACAO, ROTULO_ENTIDADE } from '../../core/formatacao';
+import {
+  ROTULO_ACAO,
+  ROTULO_ENTIDADE_ITEM,
+  formatarCpf,
+  rotuloEntidade,
+  formatarDataHora,
+  somenteDigitos,
+} from '../../core/formatacao';
+import { Icone } from '../../shared/icone';
 import { CabecalhoPagina, EstadoVazio } from '../../shared/ui';
 
-type FiltroAplicado = {
-  inicio: string;
-  fim: string;
-  acao: AcaoAdministrativa | '';
-  entidade: string;
-  cpfUsuario: string;
-};
+const TAMANHO_PAGINA = 20;
+// Período padrão: últimos 30 dias (o mesmo do resumo do Painel).
+const hoje = () => new Date().toLocaleDateString('en-CA');
+const trintaDiasAtras = () => new Date(Date.now() - 29 * 86_400_000).toLocaleDateString('en-CA');
 
-const hoje = new Date().toLocaleDateString('en-CA');
-const trintaDiasAtras = new Date(Date.now() - 29 * 86_400_000).toLocaleDateString('en-CA');
-
+/**
+ * Histórico administrativo (GET /api/admin/logs, só ADMINISTRADOR): tudo o que foi criado, alterado,
+ * inativado ou reativado, com filtros por período, ação, área e CPF de quem fez. Paginado pelo back.
+ */
 @Component({
   selector: 'app-logs',
-  imports: [CabecalhoPagina, EstadoVazio],
+  imports: [CabecalhoPagina, EstadoVazio, Icone],
   templateUrl: './logs.html',
 })
 export class Logs {
-  protected readonly acoes: AcaoAdministrativa[] = [
-    'CRIACAO',
-    'ATUALIZACAO',
-    'INATIVACAO',
-    'REATIVACAO',
-  ];
-  protected readonly entidades = [
-    'CLINICA',
-    'SETOR',
-    'CONVENIO',
-    'USUARIO',
-    'PACIENTE',
-    'PRONTUARIO',
-  ];
-  protected inicio = trintaDiasAtras;
-  protected fim = hoje;
-  protected acao: AcaoAdministrativa | '' = '';
-  protected entidade = '';
-  protected cpfUsuario = '';
+  protected readonly acoes = Object.entries(ROTULO_ACAO).map(([valor, rotulo]) => ({ valor, rotulo }));
+  protected readonly entidades = Object.entries(ROTULO_ENTIDADE_ITEM).map(([valor, rotulo]) => ({ valor, rotulo }));
+  protected readonly rotuloAcao = ROTULO_ACAO;
+  protected readonly rotuloEntidade = rotuloEntidade;
+  protected readonly formatarCpf = formatarCpf;
+  protected readonly formatarDataHora = formatarDataHora;
+  protected readonly corAcao: Record<string, string> = {
+    CRIACAO: 'bg-pine-wash text-pine',
+    ATUALIZACAO: 'bg-surface text-ink border border-line',
+    INATIVACAO: 'bg-amber-wash text-amber-ink',
+    REATIVACAO: 'bg-pine-wash text-pine-strong',
+  };
+
+  // ---------- Filtros ----------
+  private readonly inicioPadrao = trintaDiasAtras();
+  private readonly fimPadrao = hoje();
+  protected readonly inicio = signal(this.inicioPadrao);
+  protected readonly fim = signal(this.fimPadrao);
+  protected readonly acao = signal<AcaoAdministrativa | ''>('');
+  protected readonly entidade = signal('');
+  protected readonly cpf = signal('');
   protected readonly pagina = signal(0);
-  private readonly filtro = signal<FiltroAplicado>({
-    inicio: trintaDiasAtras,
-    fim: hoje,
-    acao: '',
-    entidade: '',
-    cpfUsuario: '',
-  });
-  protected readonly logs = httpResource<Pagina<LogAdministrativoResponse>>(() => {
-    const filtro = this.filtro();
-    const params: Record<string, string | number> = { page: this.pagina(), size: 20 };
-    if (filtro.inicio) params['inicio'] = filtro.inicio;
-    if (filtro.fim) params['fim'] = filtro.fim;
-    if (filtro.acao) params['acao'] = filtro.acao;
-    if (filtro.entidade) params['entidade'] = filtro.entidade;
-    if (filtro.cpfUsuario) params['cpfUsuario'] = filtro.cpfUsuario.replace(/\D/g, '');
+
+  protected readonly erroPeriodo = computed(() =>
+    this.inicio() && this.fim() && this.inicio() > this.fim() ? 'A data inicial precisa ser antes da final.' : null,
+  );
+  protected readonly filtrando = computed(
+    () =>
+      this.inicio() !== this.inicioPadrao ||
+      this.fim() !== this.fimPadrao ||
+      !!(this.acao() || this.entidade() || this.cpf()),
+  );
+
+  protected readonly resultado = httpResource<Pagina<LogAdministrativoResponse>>(() => {
+    if (this.erroPeriodo()) return undefined;
+    const params: Record<string, string | number> = { page: this.pagina(), size: TAMANHO_PAGINA };
+    if (this.inicio()) params['inicio'] = this.inicio();
+    if (this.fim()) params['fim'] = this.fim();
+    if (this.acao()) params['acao'] = this.acao();
+    if (this.entidade()) params['entidade'] = this.entidade();
+    const cpf = somenteDigitos(this.cpf());
+    if (cpf.length === 11) params['cpfUsuario'] = cpf;
     return { url: '/api/admin/logs', params };
   });
+
+  protected readonly logs = computed(() => (this.resultado.hasValue() ? this.resultado.value().content : []));
+  protected readonly info = computed(() => (this.resultado.hasValue() ? this.resultado.value().page : null));
   protected readonly erro = computed(() => {
-    const erro = this.logs.error();
+    const erro = this.resultado.error();
     return erro ? lerErro(erro).mensagem : null;
   });
-  protected readonly formatarDataHora = formatarDataHora;
-  protected readonly formatarCpf = formatarCpf;
-  protected readonly rotuloAcao = ROTULO_ACAO;
-  protected readonly rotuloEntidade = ROTULO_ENTIDADE;
 
-  protected aplicar() {
+  /** Qualquer mudança de filtro volta para a primeira página. */
+  protected filtrar(campo: 'inicio' | 'fim' | 'acao' | 'entidade' | 'cpf', valor: string) {
+    if (campo === 'acao') this.acao.set(valor as AcaoAdministrativa | '');
+    else this[campo].set(valor);
     this.pagina.set(0);
-    this.filtro.set({
-      inicio: this.inicio,
-      fim: this.fim,
-      acao: this.acao,
-      entidade: this.entidade.trim().toUpperCase(),
-      cpfUsuario: this.cpfUsuario,
-    });
   }
-  protected limpar() {
-    this.inicio = trintaDiasAtras;
-    this.fim = hoje;
-    this.acao = '';
-    this.entidade = '';
-    this.cpfUsuario = '';
-    this.aplicar();
+
+  protected limparFiltros() {
+    this.inicio.set(this.inicioPadrao);
+    this.fim.set(this.fimPadrao);
+    this.acao.set('');
+    this.entidade.set('');
+    this.cpf.set('');
+    this.pagina.set(0);
   }
-  protected mudarPagina(delta: number) {
-    const destino = this.pagina() + delta;
-    const total = this.logs.hasValue() ? this.logs.value().page.totalPages : 0;
-    if (destino >= 0 && destino < total) this.pagina.set(destino);
+
+  protected paginar(delta: number) {
+    const total = this.info()?.totalPages ?? 1;
+    this.pagina.update((p) => Math.min(Math.max(0, p + delta), Math.max(0, total - 1)));
   }
 }

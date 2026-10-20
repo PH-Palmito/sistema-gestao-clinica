@@ -1,0 +1,145 @@
+<div class="flex flex-wrap items-center gap-3">
+  <select class="campo w-auto" aria-label="Filtrar por tipo de orientação" [value]="tipo()" (change)="tipo.set($any($event.target).value)">
+    <option value="">Todos os tipos</option>
+    @for (t of tipos; track t.valor) {
+      <option [value]="t.valor">{{ t.rotulo }}</option>
+    }
+  </select>
+  <label class="flex items-center gap-2 text-sm">
+    <input type="checkbox" class="size-4 accent-[var(--pine)]" [checked]="incluirInativas()" (change)="incluirInativas.set($any($event.target).checked)" />
+    Mostrar inativadas
+  </label>
+  @if (idAtendimento()) {
+    <label class="flex items-center gap-2 text-sm">
+      <input type="checkbox" class="size-4 accent-[var(--pine)]" [checked]="somenteDoAtendimento()" (change)="somenteDoAtendimento.set($any($event.target).checked)" />
+      Só deste atendimento
+    </label>
+  }
+  @if (podeRegistrar()) {
+    <button type="button" class="btn btn-primario ml-auto" (click)="abrirNova()">
+      <app-icone nome="plus" class="size-4" />
+      Registrar orientação
+    </button>
+  }
+</div>
+
+@if (erro(); as mensagem) {
+  <p class="mt-4 rounded-lg bg-danger-wash px-4 py-3 text-sm text-danger">{{ mensagem }}</p>
+} @else if (lista.isLoading() && !lista.hasValue()) {
+  <div class="mt-4 h-24 animate-pulse rounded-2xl bg-pine-wash/60" aria-label="Carregando orientações"></div>
+} @else if (orientacoes().length === 0) {
+  <p class="mt-4 rounded-2xl border border-dashed border-line px-6 py-10 text-center text-sm text-ink-soft">
+    @if (podeRegistrar()) {
+      Nenhuma orientação encontrada. Use "Registrar orientação" para orientar o paciente.
+    } @else {
+      Nenhuma orientação encontrada. As orientações são registradas pela equipe de enfermagem.
+    }
+  </p>
+} @else {
+  <ol class="mt-4 space-y-3">
+    @for (o of orientacoes(); track o.idOrientacaoEnfermagem) {
+      <li class="rounded-2xl border border-line bg-surface p-5" [class.opacity-70]="!o.statusOrientacao" animate.enter="anim-surgir">
+        <div class="flex flex-wrap items-start gap-3">
+          <span class="rounded-full bg-amber-wash px-3 py-1 text-xs font-bold text-amber-ink">{{ rotuloTipo[o.tipoOrientacao] ?? o.tipoOrientacao }}</span>
+          @if (!o.statusOrientacao) {
+            <app-status [ativo]="false" rotuloInativo="Inativada" />
+          }
+          @if (idPaciente() === null) {
+            <span class="font-bold">{{ o.nomePaciente }}</span>
+          }
+          <span class="ml-auto flex gap-1">
+            @if (podeEditar(o)) {
+              <button type="button" class="btn btn-fantasma px-2.5" aria-label="Alterar orientação" title="Alterar" (click)="abrirEdicao(o)">
+                <app-icone nome="pencil" class="size-4" />
+              </button>
+            }
+            @if (podeInativar(o)) {
+              <button type="button" class="btn btn-fantasma px-2.5" aria-label="Inativar orientação" title="Inativar" (click)="inativando.set(o)">
+                <app-icone nome="power" class="size-4" />
+              </button>
+            }
+          </span>
+        </div>
+        <p class="mt-3 whitespace-pre-line">{{ o.descricaoOrientacao }}</p>
+        <p class="mt-3 text-xs text-ink-soft">
+          {{ autoria(o) }}
+          em {{ formatarDataHora(o.dataHoraOrientacao) }}
+          @if (o.dataAtualizacaoOrientacao) {
+            (alterada em {{ formatarDataHora(o.dataAtualizacaoOrientacao) }})
+          }
+          @if (o.idAtendimento) {
+            , atendimento nº {{ o.idAtendimento }}
+          }
+        </p>
+        @if (inativando()?.idOrientacaoEnfermagem === o.idOrientacaoEnfermagem) {
+          <div class="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-danger-wash px-4 py-3 text-sm text-danger" role="alert" animate.enter="anim-surgir">
+            <p class="flex-1">Inativar esta orientação? Ela continua no histórico, marcada como inativada.</p>
+            <button type="button" class="btn btn-secundario" (click)="inativando.set(null)">Manter</button>
+            <button type="button" class="btn btn-perigo" [disabled]="salvando()" (click)="confirmarInativacao(o)">Inativar</button>
+          </div>
+        }
+      </li>
+    }
+  </ol>
+}
+
+<app-gaveta
+  largura="sm"
+  [aberto]="formAberto()"
+  [titulo]="emEdicao() ? 'Alterar orientação' : 'Registrar orientação'"
+  [descricao]="emEdicao()?.nomePaciente ?? 'Orientação de enfermagem para o paciente.'"
+  (fechar)="formAberto.set(false)"
+>
+  <form class="space-y-5" (submit)="salvar($event)" novalidate>
+    @if (!emEdicao() && idPaciente() === null) {
+      <label class="block text-sm font-bold">
+        Paciente <span class="font-normal text-ink-soft">(obrigatório)</span>
+        <select class="campo mt-1.5 font-normal" [value]="formPaciente()" (change)="formPaciente.set($any($event.target).value)">
+          <option value="">{{ pacientes.isLoading() ? 'Carregando pacientes…' : 'Selecione o paciente' }}</option>
+          @for (p of pacientes.hasValue() ? pacientes.value() : []; track p.idPaciente) {
+            <option [value]="p.idPaciente">{{ p.nomePaciente }} — {{ formatarCpf(p.cpfPaciente) }}</option>
+          }
+        </select>
+      </label>
+    }
+    <label class="block text-sm font-bold">
+      Tipo <span class="font-normal text-ink-soft">(obrigatório)</span>
+      <select class="campo mt-1.5 font-normal" [value]="formTipo()" (change)="formTipo.set($any($event.target).value)">
+        <option value="">Selecione o tipo</option>
+        @for (t of tipos; track t.valor) {
+          <option [value]="t.valor">{{ t.rotulo }}</option>
+        }
+      </select>
+    </label>
+    <label class="block text-sm font-bold">
+      Orientação <span class="font-normal text-ink-soft">(obrigatório)</span>
+      <textarea
+        class="campo mt-1.5 resize-y font-normal"
+        rows="6"
+        [attr.maxlength]="limite"
+        placeholder="Ex.: Trocar o curativo a cada 12 horas"
+        [value]="formDescricao()"
+        (input)="formDescricao.set($any($event.target).value)"
+      ></textarea>
+      <span class="mt-1 block text-right text-xs font-normal text-ink-soft tabular-nums">{{ formDescricao().length }}/{{ limite }}</span>
+    </label>
+    @if (!emEdicao() && idAtendimento()) {
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" class="size-4 accent-[var(--pine)]" [checked]="vincularAtendimento()" (change)="vincularAtendimento.set($any($event.target).checked)" />
+        Vincular ao atendimento nº {{ idAtendimento() }}
+      </label>
+    }
+    @if (erroForm(); as mensagem) {
+      <p class="text-sm text-danger" role="alert">{{ mensagem }}</p>
+    }
+    <div class="flex justify-end gap-2">
+      <button type="button" class="btn btn-secundario" (click)="formAberto.set(false)">Cancelar</button>
+      <button type="submit" class="btn btn-primario" [disabled]="salvando()">
+        @if (salvando()) {
+          <app-icone nome="loader-circle" class="size-4 animate-spin" />
+        }
+        {{ emEdicao() ? 'Salvar alterações' : 'Registrar orientação' }}
+      </button>
+    </div>
+  </form>
+</app-gaveta>

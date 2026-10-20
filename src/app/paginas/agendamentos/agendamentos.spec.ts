@@ -25,6 +25,26 @@ describe('cadastro de paciente durante o agendamento', () => {
     await fixture.whenStable();
     fixture.detectChanges();
   }
+  // Resposta de GET /api/agendamentos/profissionais/{id}/disponibilidade
+  function disponibilidade(extra: Record<string, unknown> = {}) {
+    return {
+      idColaborador: 3,
+      nomeColaborador: 'Profissional',
+      dia: '2026-10-20',
+      diaSemana: 'TERCA',
+      possuiEscala: false,
+      atendeNoDia: true,
+      horarios: [],
+      horariosOcupados: [],
+      ...extra,
+    };
+  }
+  function responderDisponibilidade(extra: Record<string, unknown> = {}) {
+    TestBed.tick();
+    http
+      .match((r) => r.url === '/api/agendamentos/profissionais/3/disponibilidade')
+      .forEach((r) => r.flush(disponibilidade(extra)));
+  }
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -54,6 +74,8 @@ describe('cadastro de paciente durante o agendamento', () => {
 
   it('usa o cadastro compartilhado, seleciona o paciente criado e preserva os dados da consulta', async () => {
     preencher('select[aria-label="Profissional"]', '3', 'change');
+    responderDisponibilidade();
+    await estabilizar();
     preencher('input[type="time"]', '09:30');
     botao('+ Novo paciente').click();
     fixture.detectChanges();
@@ -93,7 +115,31 @@ describe('cadastro de paciente durante o agendamento', () => {
     await Promise.resolve();
     TestBed.tick();
     http.expectOne((r) => r.url === '/api/agendamentos').flush([]);
+    responderDisponibilidade();
     await estabilizar();
+  });
+
+  it('mostra que o profissional não atende no dia e bloqueia o agendamento', async () => {
+    preencher('select[aria-label="Profissional"]', '3', 'change');
+    responderDisponibilidade({ possuiEscala: true, atendeNoDia: false });
+    await estabilizar();
+    expect(fixture.nativeElement.textContent).toContain('não atende nesse dia');
+    expect(botao('Agendar consulta').disabled).toBe(true);
+  });
+
+  it('sugere só os horários livres da escala', async () => {
+    preencher('select[aria-label="Profissional"]', '3', 'change');
+    responderDisponibilidade({
+      possuiEscala: true,
+      diaSemana: 'SEGUNDA',
+      horarios: [{ idEscalaTrabalho: 1, diaSemana: 'SEGUNDA', horarioInicio: '08:00:00', horarioFim: '09:30:00', turno: 'MANHA', duracaoMinutos: 90 }],
+      horariosOcupados: ['08:30:00'],
+    });
+    await estabilizar();
+    const livres = Array.from(
+      fixture.nativeElement.querySelectorAll('[aria-label="Horários livres"] button') as NodeListOf<HTMLButtonElement>,
+    ).map((b) => b.textContent?.trim());
+    expect(livres).toEqual(['08:00', '09:00']);
   });
 
   it('cancela sem cadastrar e reabre um formulário vazio', async () => {

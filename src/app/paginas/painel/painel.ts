@@ -3,7 +3,7 @@ import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { lerErro } from '../../core/api/erros';
 import { ClinicaResponse, RelatorioLogsResumo } from '../../core/api/modelos';
-import { formatarCpf, formatarData, ROTULO_ACAO, ROTULO_ENTIDADE } from '../../core/formatacao';
+import { formatarCpf, formatarData, ROTULO_ACAO, ROTULO_ENTIDADE, rotuloEntidade } from '../../core/formatacao';
 import { Icone } from '../../shared/icone';
 import { CabecalhoPagina } from '../../shared/ui';
 
@@ -72,6 +72,7 @@ export class Painel {
 
   protected readonly rotuloAcao = ROTULO_ACAO;
   protected readonly rotuloEntidade = ROTULO_ENTIDADE;
+  protected readonly rotuloEntidadePlural = (chave: string) => rotuloEntidade(chave, true);
   protected readonly formatarCpf = (cpf: string) => formatarCpf(cpf);
 
   protected readonly erroResumo = computed(() => {

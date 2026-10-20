@@ -8,6 +8,7 @@ import { Icone } from '../../shared/icone';
 import { CabecalhoPagina, EstadoVazio, StatusBadge } from '../../shared/ui';
 import { FormPaciente } from './form-paciente';
 import { PacientesApi, URL_PACIENTES } from './pacientes-api';
+import { ACOES, permite } from '../../core/auth/permissoes';
 import { Sessao } from '../../core/auth/sessao';
 import { Router, RouterLink } from '@angular/router';
 import { Toaster } from '../../core/toast';
@@ -25,7 +26,7 @@ export class Pacientes {
   private readonly sessao = inject(Sessao);
   private readonly toaster = inject(Toaster);
   protected readonly podeGerenciar = computed(
-    () => this.sessao.temPerfil('ADMINISTRADOR') || this.sessao.temPerfil('ATENDENTE'),
+    () => permite(this.sessao, ACOES.gerenciarPacientes),
   );
   protected readonly filtro = signal<'todos' | 'ativos' | 'inativos'>('ativos');
   protected readonly busca = signal('');
