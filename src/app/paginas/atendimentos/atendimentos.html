@@ -1,0 +1,100 @@
+<app-cabecalho-pagina
+  titulo="Atendimentos"
+  descricao="Registre sintomas, diagnóstico e encerramento das consultas."
+/>
+@if (podeAtender()) {
+  <form
+    class="rounded-2xl border border-line bg-surface p-5"
+    (submit)="iniciar(); $event.preventDefault()"
+  >
+    <h2 class="font-display text-xl font-semibold">Iniciar atendimento</h2>
+    <div class="mt-4 grid gap-3 md:grid-cols-3">
+      <select
+        class="campo md:col-span-3"
+        aria-label="Agendamento"
+        [value]="idAgendamento"
+        (change)="idAgendamento = $any($event.target).value"
+        required
+      >
+        <option value="">Selecione o agendamento</option>
+        @for (a of agendados(); track a.idAgendamento) {
+          <option [value]="a.idAgendamento">
+            {{ a.diaAgendamento }} {{ a.horarioAgendamento }} — {{ a.nomePaciente }} /
+            {{ a.nomeColaborador }}
+          </option>
+        }
+      </select>
+      <textarea
+        class="campo min-h-28 md:col-span-1"
+        aria-label="Sintomas apresentados"
+        placeholder="Sintomas apresentados"
+        [value]="sintomas"
+        (input)="sintomas = $any($event.target).value"
+        required
+      ></textarea>
+      <textarea
+        class="campo min-h-28 md:col-span-2"
+        aria-label="Diagnóstico clínico"
+        placeholder="Diagnóstico clínico"
+        [value]="diagnostico"
+        (input)="diagnostico = $any($event.target).value"
+        required
+      ></textarea>
+    </div>
+    <button class="btn btn-primario mt-4" type="submit" [disabled]="salvando()">
+      Iniciar atendimento
+    </button>
+  </form>
+}
+@if (erro(); as mensagem) {
+  <p class="mt-6 rounded-lg bg-danger-wash p-3 text-danger">{{ mensagem }}</p>
+} @else if (lista.hasValue() && lista.value().length === 0) {
+  <app-estado-vazio
+    class="mt-6"
+    titulo="Nenhum atendimento registrado"
+    texto="Escolha um agendamento para começar o primeiro atendimento."
+  />
+} @else {
+  <div class="mt-6 overflow-x-auto rounded-2xl border border-line bg-surface">
+    <table class="w-full min-w-[750px] text-left text-sm">
+      <thead class="border-b border-line text-ink-soft">
+        <tr>
+          <th class="px-5 py-3 font-normal">Paciente</th>
+          <th class="px-5 py-3 font-normal">Profissional</th>
+          <th class="px-5 py-3 font-normal">Início</th>
+          <th class="px-5 py-3 font-normal">Diagnóstico</th>
+          <th class="px-5 py-3 font-normal">Status</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of lista.hasValue() ? lista.value() : []; track a.idAtendimento) {
+          <tr class="border-b border-line last:border-0">
+            <td class="px-5 py-4 font-bold">{{ a.nomePaciente }}</td>
+            <td class="px-5 py-4">{{ a.nomeColaborador }}</td>
+            <td class="px-5 py-4">{{ formatarDataHora(a.inicioAtendimento) }}</td>
+            <td class="max-w-xs px-5 py-4">{{ a.diagnosticoColaboradorAtendimento }}</td>
+            <td class="px-5 py-4">
+              <app-status
+                [ativo]="a.statusAtendimento"
+                rotuloAtivo="Em atendimento"
+                rotuloInativo="Finalizado"
+              />
+            </td>
+            <td class="px-5 py-4">
+              @if (a.statusAtendimento && podeAtender()) {
+                <button
+                  class="btn btn-secundario"
+                  type="button"
+                  (click)="finalizar(a.idAtendimento)"
+                >
+                  Finalizar
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
