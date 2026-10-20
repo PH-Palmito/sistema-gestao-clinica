@@ -91,7 +91,7 @@ export const routes: Routes = [
       },
       {
         path: 'solicitacoes-medicamentos',
-        canActivate: [perfisGuard('ADMINISTRADOR', 'ATENDENTE', 'COLABORADOR')],
+        canActivate: [perfisGuard(...TELAS['solicitacoes-medicamentos'])],
         title: 'Solicitações de medicamentos | Gestão Clínica',
         loadComponent: () => import('./paginas/medicamentos/solicitacoes').then((m) => m.SolicitacoesMedicamentos),
       },
@@ -143,5 +143,6 @@ export const routes: Routes = [
   },
   { path: '**', redirectTo: '' },
 ];
+
 
 

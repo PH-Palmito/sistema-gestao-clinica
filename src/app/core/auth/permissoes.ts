@@ -22,6 +22,7 @@ export const TELAS = {
   logs: ['ADMINISTRADOR'],
   usuarios: ['ADMINISTRADOR'],
   medicamentos: ['ADMINISTRADOR'], // gestão do estoque; os demais perfis só listam pela API
+  'solicitacoes-medicamentos': TODOS,
   agendamentos: TODOS, // colaborador vê só a própria agenda (o back filtra)
   atendimentos: ['ADMINISTRADOR', 'COLABORADOR'],
   pacientes: TODOS,
@@ -75,3 +76,4 @@ export function podeRegistrarOrientacao(perfisDoUsuario: readonly string[], tipo
 export function permite(sessao: { temPerfil(perfil: string): boolean }, perfis: readonly PerfilNome[]): boolean {
   return perfis.some((perfil) => sessao.temPerfil(perfil));
 }
+
