@@ -24,6 +24,7 @@ const MENU: ItemMenu[] = [
   { rota: '/pacientes', rotulo: 'Pacientes', icone: 'user-round' },
   { rota: '/logs', rotulo: 'Histórico', icone: 'scroll-text' },
   { rota: '/medicamentos', rotulo: 'Medicamentos', icone: 'heart-pulse' },
+  { rota: '/solicitacoes-medicamentos', rotulo: 'Solicitações', icone: 'heart-pulse' },
 ];
 
 const ROTULO_PERFIL: Record<string, string> = {
@@ -112,3 +113,5 @@ export class Shell {
     this.router.navigate(['/login']);
   }
 }
+
+
