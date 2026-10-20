@@ -1,16 +1,16 @@
 <app-cabecalho-pagina
   titulo="Histórico"
-  descricao="Tudo o que foi criado, alterado, inativado ou reativado no sistema, com data, hora e quem fez."
+  descricao="Tudo o que foi criado, alterado, inativado ou reativado no sistema, com data, hora e quem fez. Mostra os últimos 30 dias; ajuste o período para ver mais."
 />
 
 <div class="mb-6 grid gap-3 rounded-2xl border border-line bg-surface p-5 sm:grid-cols-2 lg:grid-cols-5">
   <label class="block text-sm font-bold">
     De
-    <input class="campo mt-1.5 font-normal" type="date" [value]="inicio()" (input)="filtrar('inicio', $any($event.target).value)" />
+    <input class="campo mt-1.5 font-normal" type="date" aria-label="Data inicial" [value]="inicio()" (input)="filtrar('inicio', $any($event.target).value)" />
   </label>
   <label class="block text-sm font-bold">
     Até
-    <input class="campo mt-1.5 font-normal" type="date" [value]="fim()" (input)="filtrar('fim', $any($event.target).value)" />
+    <input class="campo mt-1.5 font-normal" type="date" aria-label="Data final" [value]="fim()" (input)="filtrar('fim', $any($event.target).value)" />
   </label>
   <label class="block text-sm font-bold">
     Ação
@@ -52,7 +52,10 @@
 </div>
 
 @if (erro(); as mensagem) {
-  <p class="rounded-lg bg-danger-wash px-4 py-3 text-sm text-danger">{{ mensagem }}</p>
+  <div class="rounded-lg bg-danger-wash p-4 text-sm text-danger" role="alert">
+    <p>{{ mensagem }}</p>
+    <button class="btn btn-secundario mt-3" type="button" (click)="resultado.reload()">Tentar novamente</button>
+  </div>
 } @else if (resultado.isLoading() && !resultado.hasValue()) {
   <div class="space-y-2" aria-label="Carregando histórico">
     @for (i of [1, 2, 3, 4, 5]; track i) {

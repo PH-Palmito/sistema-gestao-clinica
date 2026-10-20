@@ -14,6 +14,9 @@ import { Icone } from '../../shared/icone';
 import { CabecalhoPagina, EstadoVazio } from '../../shared/ui';
 
 const TAMANHO_PAGINA = 20;
+// Período padrão: últimos 30 dias (o mesmo do resumo do Painel).
+const hoje = () => new Date().toLocaleDateString('en-CA');
+const trintaDiasAtras = () => new Date(Date.now() - 29 * 86_400_000).toLocaleDateString('en-CA');
 
 /**
  * Histórico administrativo (GET /api/admin/logs, só ADMINISTRADOR): tudo o que foi criado, alterado,
@@ -39,8 +42,10 @@ export class Logs {
   };
 
   // ---------- Filtros ----------
-  protected readonly inicio = signal('');
-  protected readonly fim = signal('');
+  private readonly inicioPadrao = trintaDiasAtras();
+  private readonly fimPadrao = hoje();
+  protected readonly inicio = signal(this.inicioPadrao);
+  protected readonly fim = signal(this.fimPadrao);
   protected readonly acao = signal<AcaoAdministrativa | ''>('');
   protected readonly entidade = signal('');
   protected readonly cpf = signal('');
@@ -50,7 +55,10 @@ export class Logs {
     this.inicio() && this.fim() && this.inicio() > this.fim() ? 'A data inicial precisa ser antes da final.' : null,
   );
   protected readonly filtrando = computed(
-    () => !!(this.inicio() || this.fim() || this.acao() || this.entidade() || this.cpf()),
+    () =>
+      this.inicio() !== this.inicioPadrao ||
+      this.fim() !== this.fimPadrao ||
+      !!(this.acao() || this.entidade() || this.cpf()),
   );
 
   protected readonly resultado = httpResource<Pagina<LogAdministrativoResponse>>(() => {
@@ -80,8 +88,8 @@ export class Logs {
   }
 
   protected limparFiltros() {
-    this.inicio.set('');
-    this.fim.set('');
+    this.inicio.set(this.inicioPadrao);
+    this.fim.set(this.fimPadrao);
     this.acao.set('');
     this.entidade.set('');
     this.cpf.set('');

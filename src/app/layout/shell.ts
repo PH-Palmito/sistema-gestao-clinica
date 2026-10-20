@@ -45,11 +45,19 @@ const MENU: ItemMenu[] = [
       color: var(--amber);
     }
     @keyframes segurar {
-      to { opacity: 1; }
+      to {
+        opacity: 1;
+      }
     }
-    .menu-sair { animation: segurar 240ms; }
-    .menu-sair > .menu-fundo { animation: sumir 200ms ease-in forwards; }
-    .menu-sair > .menu-painel { animation: sair-esquerda 240ms ease-in forwards; }
+    .menu-sair {
+      animation: segurar 240ms;
+    }
+    .menu-sair > .menu-fundo {
+      animation: sumir 200ms ease-in forwards;
+    }
+    .menu-sair > .menu-painel {
+      animation: sair-esquerda 240ms ease-in forwards;
+    }
   `,
 })
 export class Shell {
@@ -71,10 +79,13 @@ export class Shell {
         () => this.toaster.aviso('Sua sessão expira em 1 minuto. Salve o que estiver editando.'),
         Math.max(0, restante - 60_000),
       );
-      const fim = setTimeout(() => {
-        this.sessao.encerrar();
-        this.router.navigate(['/login'], { queryParams: { expirou: 1 } });
-      }, Math.max(0, restante));
+      const fim = setTimeout(
+        () => {
+          this.sessao.encerrar();
+          this.router.navigate(['/login'], { queryParams: { expirou: 1 } });
+        },
+        Math.max(0, restante),
+      );
       onCleanup(() => {
         clearTimeout(aviso);
         clearTimeout(fim);
@@ -96,4 +107,3 @@ export class Shell {
     this.router.navigate(['/login']);
   }
 }
-

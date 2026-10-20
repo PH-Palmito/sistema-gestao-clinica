@@ -121,6 +121,7 @@ export type EscalaColaboradorResponse = {
   horasEscaladasSemana: number;
   horarios: EscalaTrabalhoResponse[];
 };
+
 // ---------- Setor (/api/admin/setores) ----------
 export type SetorRequest = {
   nomeSetor: string;
@@ -231,18 +232,21 @@ export type DisponibilidadeResponse = {
   horarios: EscalaTrabalhoResponse[];
   horariosOcupados: string[]; // "09:00:00"
 };
+
 export type AgendamentoRequest = {
   idPaciente: number;
   idColaborador: number;
   diaAgendamento: string;
   horarioAgendamento: string;
 };
+
 export type AgendamentoResponse = AgendamentoRequest & {
   idAgendamento: number;
   status: string;
   nomePaciente: string;
   nomeColaborador: string;
 };
+
 export type AtendimentoResponse = {
   idAtendimento: number;
   idAgendamento: number;
