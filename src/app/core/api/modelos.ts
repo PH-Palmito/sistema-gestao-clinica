@@ -10,6 +10,7 @@ export type LoginResponse = { token: string };
 // ---------- Clínica (/api/admin/clinicas) ----------
 export type ClinicaRequest = {
   razaoSocial: string;
+  nomeFantasia: string;
   cnpj: string; // 14 dígitos, sem máscara
   ruaClinica: string;
   bairroClinica: string;
@@ -29,14 +30,13 @@ export type ClinicaRequest = {
   crmDiretorTecnicoClinica: string | null;
 };
 
-
-export type ClinicaResponse = { [K in keyof ClinicaRequest]: ClinicaRequest[K] | null } & {
+export type ClinicaResponse = ClinicaRequest & {
   idClinica: number;
-  razaoSocial: string;
-  cnpj: string;
   dataCadastroClinica: string;
   statusClinica: boolean;
+  motivoInativacao: string | null;
 };
+
 // ---------- Usuário (/api/admin/usuarios) ----------
 export type UsuarioResponse = {
   idUsuario: number;
