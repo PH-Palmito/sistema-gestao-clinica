@@ -7,10 +7,13 @@ import { formatarCpf, formatarData } from '../../core/formatacao';
 import { Toaster } from '../../core/toast';
 import { CabecalhoPagina, EstadoVazio } from '../../shared/ui';
 import { Sessao } from '../../core/auth/sessao';
+import { FormsModule } from '@angular/forms';
+import { Gaveta } from '../../shared/gaveta';
+import { FormPaciente } from '../pacientes/form-paciente';
 
 @Component({
   selector: 'app-agendamentos',
-  imports: [CabecalhoPagina, EstadoVazio],
+  imports: [CabecalhoPagina, EstadoVazio, FormsModule, Gaveta, FormPaciente],
   templateUrl: './agendamentos.html',
 })
 export class Agendamentos {
@@ -38,31 +41,18 @@ export class Agendamentos {
   );
   protected readonly formatarData = formatarData;
   protected readonly formatarCpf = formatarCpf;
-  protected pacienteNome = '';
-  protected pacienteCpf = '';
+  protected readonly formPacienteAberto = signal(false);
   protected idPaciente = '';
   protected idColaborador = '';
   protected horario = '';
 
-  protected async cadastrarPaciente() {
-    if (this.salvando()) return;
-    this.salvando.set(true);
-    try {
-      await firstValueFrom(
-        this.http.post('/api/pacientes', {
-          nomePaciente: this.pacienteNome,
-          cpfPaciente: this.pacienteCpf.replace(/\D/g, ''),
-        }),
-      );
-      this.pacienteNome = '';
-      this.pacienteCpf = '';
-      this.pacientes.reload();
-      this.toaster.sucesso('Paciente cadastrado e prontuário criado');
-    } catch (e) {
-      this.toaster.erro(lerErro(e).mensagem);
-    } finally {
-      this.salvando.set(false);
-    }
+  protected aoCadastrarPaciente(paciente: PacienteResponse) {
+    this.pacientes.update((lista) => [
+      ...(lista ?? []).filter((p) => p.idPaciente !== paciente.idPaciente),
+      paciente,
+    ]);
+    this.idPaciente = String(paciente.idPaciente);
+    this.formPacienteAberto.set(false);
   }
   protected async agendar() {
     if (this.salvando()) return;
