@@ -38,6 +38,7 @@ export const ROTULO_ACAO: Record<string, string> = {
   REATIVACAO: "Reativação",
 };
 
+// Entidades registradas no log administrativo (entidadeLog). Plural: usado no resumo do Painel.
 export const ROTULO_ENTIDADE: Record<string, string> = {
   CLINICA: "Clínicas",
   SETOR: "Setores",
@@ -45,6 +46,20 @@ export const ROTULO_ENTIDADE: Record<string, string> = {
   USUARIO: "Usuários",
   PACIENTE: "Pacientes",
   PRONTUARIO: "Prontuários",
+  ESCALA_TRABALHO: "Escalas de trabalho",
+  ORIENTACAO_ENFERMAGEM: "Orientações de enfermagem",
+};
+
+// Singular: usado em cada linha do Histórico.
+export const ROTULO_ENTIDADE_ITEM: Record<string, string> = {
+  CLINICA: "Clínica",
+  SETOR: "Setor",
+  CONVENIO: "Convênio",
+  USUARIO: "Usuário",
+  PACIENTE: "Paciente",
+  PRONTUARIO: "Prontuário",
+  ESCALA_TRABALHO: "Escala de trabalho",
+  ORIENTACAO_ENFERMAGEM: "Orientação de enfermagem",
 };
 
 export const ROTULO_PERFIL: Record<string, string> = {
