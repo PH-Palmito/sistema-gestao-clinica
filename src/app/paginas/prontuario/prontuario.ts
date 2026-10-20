@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { ACOES, permite } from '../../core/auth/permissoes';
 import { Sessao } from '../../core/auth/sessao';
 import { Pagina, AtendimentoResponse } from '../../core/api/modelos';
 import { lerErro } from '../../core/api/erros';
@@ -30,12 +31,12 @@ export class Prontuario {
   protected readonly voltar = this.router.url.startsWith('/preview/')
     ? '/preview/pacientes'
     : '/pacientes';
-  protected readonly administrador = computed(() => this.sessao.temPerfil('ADMINISTRADOR'));
+  protected readonly administrador = computed(() => permite(this.sessao, ACOES.alterarStatusProntuario));
   protected readonly podeConvenio = computed(
-    () => this.administrador() || this.sessao.temPerfil('ATENDENTE'),
+    () => permite(this.sessao, ACOES.vincularConvenioProntuario),
   );
   protected readonly podeClinico = computed(
-    () => this.administrador() || this.sessao.temPerfil('COLABORADOR'),
+    () => permite(this.sessao, ACOES.verConteudoClinico),
   );
   protected readonly pagina = signal(0);
   protected readonly prontuario = httpResource<ProntuarioResponse>(() =>

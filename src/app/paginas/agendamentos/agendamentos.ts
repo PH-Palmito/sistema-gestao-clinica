@@ -6,6 +6,7 @@ import { AgendamentoResponse, PacienteResponse, ProfissionalResponse } from '../
 import { formatarCpf, formatarData } from '../../core/formatacao';
 import { Toaster } from '../../core/toast';
 import { CabecalhoPagina, EstadoVazio } from '../../shared/ui';
+import { ACOES, permite } from '../../core/auth/permissoes';
 import { Sessao } from '../../core/auth/sessao';
 import { FormsModule } from '@angular/forms';
 import { Gaveta } from '../../shared/gaveta';
@@ -20,9 +21,7 @@ export class Agendamentos {
   private readonly http = inject(HttpClient);
   private readonly toaster = inject(Toaster);
   private readonly sessao = inject(Sessao);
-  protected readonly podeAgendar = computed(
-    () => this.sessao.temPerfil('ADMINISTRADOR') || this.sessao.temPerfil('ATENDENTE'),
-  );
+  protected readonly podeAgendar = computed(() => permite(this.sessao, ACOES.gerenciarAgenda));
   protected readonly salvando = signal(false);
   protected readonly dia = signal(new Date().toLocaleDateString('en-CA'));
   protected readonly pacientes = httpResource<PacienteResponse[]>(() => ({

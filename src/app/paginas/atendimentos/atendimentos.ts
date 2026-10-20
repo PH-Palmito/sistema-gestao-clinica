@@ -6,6 +6,7 @@ import { AgendamentoResponse, AtendimentoResponse } from '../../core/api/modelos
 import { formatarDataHora } from '../../core/formatacao';
 import { Toaster } from '../../core/toast';
 import { CabecalhoPagina, EstadoVazio, StatusBadge } from '../../shared/ui';
+import { ACOES, permite } from '../../core/auth/permissoes';
 import { Sessao } from '../../core/auth/sessao';
 
 @Component({
@@ -17,7 +18,7 @@ export class Atendimentos {
   private readonly http = inject(HttpClient);
   private readonly toaster = inject(Toaster);
   private readonly sessao = inject(Sessao);
-  protected readonly podeAtender = computed(() => this.sessao.temPerfil('COLABORADOR'));
+  protected readonly podeAtender = computed(() => permite(this.sessao, ACOES.conduzirAtendimento));
   protected readonly salvando = signal(false);
   protected readonly agenda = httpResource<AgendamentoResponse[]>(() => '/api/agendamentos');
   protected readonly lista = httpResource<AtendimentoResponse[]>(() => '/api/atendimentos');

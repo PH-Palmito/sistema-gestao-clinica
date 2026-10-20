@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
-import { autenticadoGuard, convidadoGuard, perfisGuard } from './core/auth/auth.guards';
+import { autenticadoGuard, convidadoGuard, perfisGuard, redirecionarParaInicio } from './core/auth/auth.guards';
+import { TELAS } from './core/auth/permissoes';
 import { isDevMode } from '@angular/core';
 
 // Cada página é carregada sob demanda (lazy loading) com loadComponent.
+// Quem abre cada tela está no mapa TELAS (core/auth/permissoes.ts): não repita perfis aqui.
 export const routes: Routes = [
   {
     path: 'preview/pacientes/:idPaciente/prontuario',
@@ -46,50 +48,57 @@ export const routes: Routes = [
     children: [
       {
         path: 'pacientes/:idPaciente/prontuario',
-        canActivate: [perfisGuard('ADMINISTRADOR', 'ATENDENTE', 'COLABORADOR')],
+        canActivate: [perfisGuard(...TELAS.prontuario)],
         title: 'Prontuário | Gestão Clínica',
         loadComponent: () => import('./paginas/prontuario/prontuario').then((m) => m.Prontuario),
       },
-      { path: '', pathMatch: 'full', redirectTo: 'painel' },
+      { path: '', pathMatch: 'full', redirectTo: redirecionarParaInicio },
       {
         path: 'painel',
+        canActivate: [perfisGuard(...TELAS.painel)],
         title: 'Painel | Gestão Clínica',
         loadComponent: () => import('./paginas/painel/painel').then((m) => m.Painel),
       },
       {
         path: 'clinicas',
+        canActivate: [perfisGuard(...TELAS.clinicas)],
         title: 'Clínicas | Gestão Clínica',
         loadComponent: () => import('./paginas/clinicas/clinicas').then((m) => m.Clinicas),
       },
       {
         path: 'setores',
+        canActivate: [perfisGuard(...TELAS.setores)],
         title: 'Setores | Gestão Clínica',
         loadComponent: () => import('./paginas/setores/setores').then((m) => m.Setores),
       },
       {
         path: 'convenios',
+        canActivate: [perfisGuard(...TELAS.convenios)],
         title: 'Convênios | Gestão Clínica',
         loadComponent: () => import('./paginas/convenios/convenios').then((m) => m.Convenios),
       },
       {
         path: 'pacientes',
-        canActivate: [perfisGuard('ADMINISTRADOR', 'ATENDENTE', 'COLABORADOR')],
+        canActivate: [perfisGuard(...TELAS.pacientes)],
         title: 'Pacientes | Gestão Clínica',
         loadComponent: () => import('./paginas/pacientes/pacientes').then((m) => m.Pacientes),
       },
       {
         path: 'logs',
+        canActivate: [perfisGuard(...TELAS.logs)],
         title: 'Histórico | Gestão Clínica',
         loadComponent: () => import('./paginas/logs/logs').then((m) => m.Logs),
       },
       {
         path: 'agendamentos',
+        canActivate: [perfisGuard(...TELAS.agendamentos)],
         title: 'Agendamentos | Gestão Clínica',
         loadComponent: () =>
           import('./paginas/agendamentos/agendamentos').then((m) => m.Agendamentos),
       },
       {
         path: 'atendimentos',
+        canActivate: [perfisGuard(...TELAS.atendimentos)],
         title: 'Atendimentos | Gestão Clínica',
         loadComponent: () =>
           import('./paginas/atendimentos/atendimentos').then((m) => m.Atendimentos),
