@@ -23,6 +23,7 @@ const MENU: ItemMenu[] = [
   { rota: '/atendimentos', rotulo: 'Atendimentos', icone: 'heart-pulse' },
   { rota: '/pacientes', rotulo: 'Pacientes', icone: 'user-round' },
   { rota: '/logs', rotulo: 'Histórico', icone: 'scroll-text' },
+  { rota: '/medicamentos', rotulo: 'Medicamentos', icone: 'heart-pulse' },
 ];
 
 const ROTULO_PERFIL: Record<string, string> = {

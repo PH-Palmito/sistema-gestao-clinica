@@ -151,6 +151,19 @@ export type UsuarioResumo = {
   perfis: string[];
 };
 
+// ---------- Medicamentos (/api/medicamentos) ----------
+export type MedicamentoRequest = {
+  nomeMedicamento: string;
+  estoqueMedicamento: number;
+  dosagemMedicamento: string;
+  validadeMedicamento: string;
+  fabricanteMedicamento: string;
+};
+export type MedicamentoResponse = MedicamentoRequest & {
+  idMedicamento: number;
+  cadastroMedicamento: string;
+  statusMedicamento: boolean;
+};
 export type AgendamentoRequest = {
   idPaciente: number;
   idColaborador: number;
