@@ -46,9 +46,11 @@ export class Clinicas {
     const termo = this.busca().trim().toLowerCase();
     if (!termo) return todas;
     const digitos = termo.replace(/\D/g, '');
+
     return todas.filter(
       (c) =>
         c.razaoSocial.toLowerCase().includes(termo) ||
+        c.nomeFantasia.toLowerCase().includes(termo) ||
         (digitos !== '' && c.cnpj.includes(digitos)) ||
         (c.cidadeClinica ?? '').toLowerCase().includes(termo),
     );
@@ -63,6 +65,7 @@ export class Clinicas {
   protected readonly confirmando = signal<ClinicaResponse | null>(null);
   protected readonly confirmacaoAberta = signal(false);
   protected readonly alterandoStatus = signal(false);
+  protected readonly motivoInativacao = signal('');
 
   protected readonly formatarCnpj = formatarCnpj;
   protected readonly formatarData = formatarData;
@@ -80,22 +83,36 @@ export class Clinicas {
 
   protected pedirConfirmacao(clinica: ClinicaResponse) {
     this.confirmando.set(clinica);
+    this.motivoInativacao.set('');
     this.confirmacaoAberta.set(true);
   }
 
   protected async confirmarStatus() {
     const clinica = this.confirmando();
     if (!clinica) return;
+
+    if (clinica.statusClinica && !this.motivoInativacao().trim()) {
+      this.toaster.erro('Informe o motivo da inativação');
+      return;
+    }
+
     this.alterandoStatus.set(true);
+
     try {
       if (clinica.statusClinica) {
-        await this.api.inativar(clinica.idClinica);
+        await this.api.inativar(
+          clinica.idClinica,
+          this.motivoInativacao().trim(),
+        );
+
         this.toaster.sucesso(`${clinica.razaoSocial} foi inativada`);
       } else {
         await this.api.reativar(clinica.idClinica);
         this.toaster.sucesso(`${clinica.razaoSocial} foi reativada`);
       }
+
       this.confirmacaoAberta.set(false);
+      this.motivoInativacao.set('');
       this.lista.reload();
     } catch (e) {
       this.toaster.erro(lerErro(e).mensagem);

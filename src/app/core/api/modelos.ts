@@ -10,6 +10,7 @@ export type LoginResponse = { token: string };
 // ---------- Clínica (/api/admin/clinicas) ----------
 export type ClinicaRequest = {
   razaoSocial: string;
+  nomeFantasia: string;
   cnpj: string; // 14 dígitos, sem máscara
   ruaClinica: string;
   bairroClinica: string;
@@ -29,13 +30,13 @@ export type ClinicaRequest = {
   crmDiretorTecnicoClinica: string | null;
 };
 
-export type ClinicaResponse = { [K in keyof ClinicaRequest]: ClinicaRequest[K] | null } & {
+export type ClinicaResponse = ClinicaRequest & {
   idClinica: number;
-  razaoSocial: string;
-  cnpj: string;
   dataCadastroClinica: string;
   statusClinica: boolean;
+  motivoInativacao: string | null;
 };
+
 // ---------- Usuário (/api/admin/usuarios) ----------
 export type UsuarioResponse = {
   idUsuario: number;
@@ -52,6 +53,7 @@ export type UsuarioResponse = {
   nomeSetor: string | null;
   perfis: PerfilNome[];
 };
+
 // ---------- Setor (/api/admin/setores) ----------
 export type SetorRequest = {
   nomeSetor: string;
@@ -148,18 +150,21 @@ export type UsuarioResumo = {
   cpfUsuario: string;
   perfis: string[];
 };
+
 export type AgendamentoRequest = {
   idPaciente: number;
   idColaborador: number;
   diaAgendamento: string;
   horarioAgendamento: string;
 };
+
 export type AgendamentoResponse = AgendamentoRequest & {
   idAgendamento: number;
   status: string;
   nomePaciente: string;
   nomeColaborador: string;
 };
+
 export type AtendimentoResponse = {
   idAtendimento: number;
   idAgendamento: number;

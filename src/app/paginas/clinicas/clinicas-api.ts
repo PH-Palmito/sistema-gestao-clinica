@@ -13,19 +13,36 @@ export class ClinicasApi {
   private readonly http = inject(HttpClient);
 
   criar(dados: ClinicaRequest) {
-    return firstValueFrom(this.http.post<ClinicaResponse>(URL_CLINICAS, dados));
+    return firstValueFrom(
+      this.http.post<ClinicaResponse>(URL_CLINICAS, dados),
+    );
   }
 
   atualizar(id: number, dados: ClinicaRequest) {
-    return firstValueFrom(this.http.put<ClinicaResponse>(`${URL_CLINICAS}/${id}`, dados));
+    return firstValueFrom(
+      this.http.put<ClinicaResponse>(
+        `${URL_CLINICAS}/${id}`,
+        dados,
+      ),
+    );
   }
 
-  // DELETE no back é exclusão lógica (status = false).
-  inativar(id: number) {
-    return firstValueFrom(this.http.delete<ClinicaResponse>(`${URL_CLINICAS}/${id}`));
+  // A inativação exige o motivo informado pelo administrador.
+  inativar(id: number, motivo: string) {
+    return firstValueFrom(
+      this.http.patch<ClinicaResponse>(
+        `${URL_CLINICAS}/${id}/inativar`,
+        { motivo },
+      ),
+    );
   }
 
   reativar(id: number) {
-    return firstValueFrom(this.http.patch<ClinicaResponse>(`${URL_CLINICAS}/${id}/reativar`, null));
+    return firstValueFrom(
+      this.http.patch<ClinicaResponse>(
+        `${URL_CLINICAS}/${id}/reativar`,
+        null,
+      ),
+    );
   }
 }
