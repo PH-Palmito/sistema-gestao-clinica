@@ -60,7 +60,7 @@ As regras ficam num lugar só: [`src/app/core/auth/permissoes.ts`](src/app/core/
 
 | Tela | Quem acessa |
 | --- | --- |
-| Painel, Clínicas, Setores, Convênios, Histórico, Usuários | ADMINISTRADOR |
+| Painel, Clínicas, Setores, Convênios, Medicamentos, Histórico, Usuários | ADMINISTRADOR |
 | Agendamentos | todos (colaborador vê só a própria agenda; só admin e atendente criam e cancelam) |
 | Atendimentos | ADMINISTRADOR, COLABORADOR |
 | Pacientes e Prontuário | todos (conteúdo clínico do prontuário só admin e colaborador) |
@@ -85,6 +85,8 @@ As regras ficam num lugar só: [`src/app/core/auth/permissoes.ts`](src/app/core/
   reativação.
 - **Setores** (`/setores`): cadastro por clínica, com contato e responsável, inativação e reativação.
 - **Convênios** (`/convenios`): cadastro (registro ANS com 6 dígitos, CNPJ), inativação e reativação.
+- **Medicamentos** (`/medicamentos`): catálogo (nome, dosagem, validade, fabricante), cadastro com estoque inicial,
+  edição, movimentação de estoque e inativação/reativação.
 - **Usuários** (`/usuarios`): lista com filtros (status, perfil, clínica, busca), cadastro e edição com vários perfis,
   dados de conselho obrigatórios para profissional de saúde (o perfil COLABORADOR não muda depois do cadastro),
   redefinição de senha e inativação/reativação.
@@ -140,6 +142,7 @@ src/app/
   layout/shell.*        menu lateral (filtrado por perfil) e controle da sessão
   paginas/
     login/ painel/ clinicas/ setores/ convenios/ pacientes/ prontuario/ agendamentos/ atendimentos/
+    medicamentos/       catálogo e estoque de medicamentos
     usuarios/           gestão de usuários e escala do profissional
     orientacoes/        orientações de enfermagem
     logs/               histórico administrativo
@@ -151,8 +154,6 @@ src/app/
 - **Inativação de clínica com motivo e nome fantasia** depende da branch `feature/seguranca-medicacao-relatorios`
   do back. Enquanto ela não estiver na main do back, a inativação usa o `DELETE` antigo (sem guardar o motivo):
   ver `paginas/clinicas/clinicas-api.ts`.
-- **Medicamentos**: o back já registra medicamentos; a tela está na branch `codex/medicamentos-frontend`,
-  ainda não integrada à `main`.
 - O atendimento devolvido pelo back não traz `idPaciente`; o atalho para as orientações descobre o paciente pelo agendamento.
 - Antes da implantação, aplicar a migração do back `docs/sql/prontuario.sql` (o `docs/sql/escala_trabalho.sql` é opcional: só remove colunas antigas sem uso).
 - Melhorias: preencher endereço pelo CEP (ViaCEP), máscaras de CNPJ/telefone.
