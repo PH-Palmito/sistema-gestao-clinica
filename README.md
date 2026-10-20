@@ -4,7 +4,9 @@
 
 A rota `/pacientes` oferece cadastro, busca por nome/CPF, filtro de ativos/inativos, consulta dos dados, edição e inativação/reativação. Administradores e atendentes gerenciam; colaboradores apenas consultam. A rota verifica o perfil e as operações da API também validam as permissões.
 
-Esta implementação parte de `feature/agendamento-atendimento` e reaproveita a tela inicial de `feature/pacientes`. Precisa do backend de pacientes integrado da branch `codex/pacientes-integrados`, baseada na mesma feature de agenda, para os novos GET por ID, PUT, DELETE e PATCH. O endereço `/api/pacientes` e o POST com apenas nome/CPF foram preservados.
+O módulo usa a API de pacientes do repositório BACK, com GET por ID, PUT, DELETE e PATCH, além da listagem e do cadastro. O endereço `/api/pacientes` e o POST com apenas nome/CPF foram preservados para manter a integração com agenda e atendimento.
+
+O proxy de desenvolvimento encaminha as chamadas ao backend em `http://localhost:8080` com `Origin: http://localhost:4200`, correspondente à configuração padrão de origem permitida da API.
 
 Nascimento, telefone e e-mail são opcionais. Um novo paciente gera um único prontuário. Editar ou inativar preserva os vínculos; pacientes inativos deixam de aparecer para novos agendamentos, e a API rejeita novas reservas para eles. Consultas já agendadas continuam preservadas.
 
