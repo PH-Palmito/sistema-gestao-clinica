@@ -6,6 +6,7 @@ import { PacienteResponse } from '../../core/api/modelos';
 import { Sessao } from '../../core/auth/sessao';
 import { Toaster } from '../../core/toast';
 import { vi } from 'vitest';
+import { provideRouter } from '@angular/router';
 
 const paciente: PacienteResponse = {
   idPaciente: 7,
@@ -47,6 +48,7 @@ describe('gestão de pacientes integrada à API', () => {
     TestBed.configureTestingModule({
       imports: [Pacientes],
       providers: [
+        provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: Sessao, useValue: { temPerfil: (p: string) => p === perfil } },

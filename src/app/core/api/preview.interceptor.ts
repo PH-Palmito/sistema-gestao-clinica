@@ -1,6 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { isDevMode } from '@angular/core';
 import { of, throwError } from 'rxjs';
+import { previewProntuario } from '../../paginas/prontuario/prontuario-preview';
 import {
   ClinicaResponse,
   ConvenioRequest,
@@ -160,6 +161,8 @@ export const previewInterceptor: HttpInterceptorFn = (request, next) => {
   if (!isDevMode() || !emPreview) return next(request);
 
   const url = request.url.split('?')[0];
+  const prontuario = previewProntuario(request, PACIENTES, CONVENIOS);
+  if (prontuario) return prontuario;
   if (request.method === 'GET' && url === '/api/admin/clinicas') {
     return of(
       new HttpResponse({ status: 200, body: CLINICAS.filter((clinica) => clinica.statusClinica) }),

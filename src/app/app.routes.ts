@@ -5,6 +5,13 @@ import { isDevMode } from '@angular/core';
 // Cada página é carregada sob demanda (lazy loading) com loadComponent.
 export const routes: Routes = [
   {
+    path: 'preview/pacientes/:idPaciente/prontuario',
+    canMatch: [() => isDevMode()],
+    title: 'Prévia do prontuário | Gestão Clínica',
+    loadComponent: () =>
+      import('./paginas/prontuario/preview-prontuario').then((m) => m.PreviewProntuario),
+  },
+  {
     // Prévia local sem back-end; a tela real de Setores abaixo continua protegida.
     path: 'preview/setores',
     title: 'Prévia de Setores | Gestão Clínica',
@@ -37,6 +44,12 @@ export const routes: Routes = [
     canActivate: [autenticadoGuard],
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
     children: [
+      {
+        path: 'pacientes/:idPaciente/prontuario',
+        canActivate: [perfisGuard('ADMINISTRADOR', 'ATENDENTE', 'COLABORADOR')],
+        title: 'Prontuário | Gestão Clínica',
+        loadComponent: () => import('./paginas/prontuario/prontuario').then((m) => m.Prontuario),
+      },
       { path: '', pathMatch: 'full', redirectTo: 'painel' },
       {
         path: 'painel',
