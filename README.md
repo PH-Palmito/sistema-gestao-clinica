@@ -71,7 +71,4 @@ Os históricos de commits dos dois repositórios originais foram preservados nas
 
 Projeto em desenvolvimento contínuo.
 
-## Autor
 
-**PH-Palmito**  
-[GitHub](https://github.com/PH-Palmito)
