@@ -14,3 +14,4 @@ Os históricos dos repositórios originais foram preservados nas duas pastas.
 - [TEDUND1BESNOTT1GR4_BACK](https://github.com/PH-Palmito/TEDUND1BESNOTT1GR4_BACK)
 - [TEDUND1BESNOTT1GR4_FRONT](https://github.com/PH-Palmito/TEDUND1BESNOTT1GR4_FRONT)
 
+O sistema reúne cadastro de pacientes, prontuários, agenda, atendimentos, usuários, auditoria e administração clínica.
