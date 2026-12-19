@@ -1,0 +1,49 @@
+<app-cabecalho-pagina
+  [titulo]="usuario()?.nomeUsuario ?? 'Meus dados'"
+  descricao="Seus dados de acesso. Para corrigir alguma informação, fale com a administração."
+/>
+
+<div class="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+  <section class="rounded-2xl border border-line bg-surface p-8">
+    <h2 class="font-display text-xl font-semibold">Dados cadastrais</h2>
+
+    <div class="mt-4 flex flex-wrap gap-2" aria-label="Perfis de acesso">
+      @for (perfil of perfis(); track perfil) {
+        <span class="rounded-full bg-pine-wash px-3 py-1 text-xs font-bold text-pine">{{ perfil }}</span>
+      }
+    </div>
+
+    <dl class="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+      @for (linha of dados(); track linha.rotulo) {
+        <div>
+          <dt class="text-sm text-ink-soft">{{ linha.rotulo }}</dt>
+          <dd class="mt-0.5 font-bold break-words">{{ linha.valor }}</dd>
+        </div>
+      }
+    </dl>
+
+    @if (!usuario()) {
+      <p class="mt-6 rounded-lg bg-amber-wash px-4 py-3 text-sm text-amber-ink">
+        Não foi possível carregar o restante dos seus dados agora. Tente recarregar a página mais tarde.
+      </p>
+    }
+  </section>
+
+  <section class="rounded-2xl border border-line bg-surface p-8">
+    <h2 class="font-display text-xl font-semibold">Trocar senha</h2>
+    <p class="mt-1 text-sm text-ink-soft">A nova senha precisa ter pelo menos 8 caracteres.</p>
+
+    <form (submit)="trocarSenha($event)" novalidate class="mt-6 space-y-5">
+      <app-campo rotulo="Senha atual" tipo="password" [campo]="senhaForm.senhaAtual" autocompletar="current-password" />
+      <app-campo rotulo="Nova senha" tipo="password" [campo]="senhaForm.novaSenha" autocompletar="new-password" />
+      <app-campo rotulo="Repita a nova senha" tipo="password" [campo]="senhaForm.confirmacao" autocompletar="new-password" />
+
+      <button type="submit" class="btn btn-primario w-full" [disabled]="salvando()">
+        @if (salvando()) {
+          <app-icone nome="loader-circle" class="size-4 animate-spin" />
+        }
+        Alterar senha
+      </button>
+    </form>
+  </section>
+</div>

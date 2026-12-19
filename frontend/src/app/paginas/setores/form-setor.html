@@ -1,0 +1,143 @@
+<form (submit)="salvar($event)" novalidate class="space-y-8">
+  <fieldset>
+    <legend class="float-left mb-4 w-full font-display text-lg font-semibold">
+      Informações do setor
+    </legend>
+
+    <div class="clear-both grid gap-4 sm:grid-cols-6">
+      <app-campo
+        class="sm:col-span-6"
+        rotulo="Nome do setor"
+        [campo]="f.nomeSetor"
+      />
+
+      <div class="sm:col-span-6">
+        <label
+          for="clinica"
+          class="mb-1.5 block text-sm font-bold text-ink"
+        >
+          Clínica
+          <span class="font-normal text-ink-soft">(obrigatório)</span>
+        </label>
+
+        <select
+          id="clinica"
+          class="campo"
+          [formField]="f.idClinica"
+          [attr.aria-invalid]="
+            f.idClinica().touched() &&
+            f.idClinica().invalid()
+          "
+        >
+          <option value="">
+            {{
+              carregandoClinicas()
+                ? 'Carregando clínicas…'
+                : 'Selecione uma clínica'
+            }}
+          </option>
+
+          @for (clinica of clinicas(); track clinica.idClinica) {
+            <option [value]="clinica.idClinica">
+              {{ clinica.razaoSocial }}
+            </option>
+          }
+        </select>
+
+        @if (f.idClinica().touched() && f.idClinica().invalid()) {
+          <p class="mt-1 text-xs text-danger">
+            {{ f.idClinica().errors()[0]?.message }}
+          </p>
+        }
+      </div>
+
+      <div class="sm:col-span-6">
+        <label
+          for="responsavel"
+          class="mb-1.5 block text-sm font-bold text-ink"
+        >
+          Responsável
+          <span class="font-normal text-ink-soft">(obrigatório)</span>
+        </label>
+
+        <select
+          id="responsavel"
+          class="campo"
+          [formField]="f.idUsuarioResponsavel"
+          [attr.aria-invalid]="
+            f.idUsuarioResponsavel().touched() &&
+            f.idUsuarioResponsavel().invalid()
+          "
+        >
+          <option value="">
+            {{
+              carregandoUsuarios()
+                ? 'Carregando responsáveis…'
+                : 'Selecione um responsável'
+            }}
+          </option>
+
+          @for (usuario of usuarios(); track usuario.idUsuario) {
+            <option [value]="usuario.idUsuario">
+              {{ usuario.nomeUsuario }}
+            </option>
+          }
+        </select>
+
+        @if (
+          f.idUsuarioResponsavel().touched() &&
+          f.idUsuarioResponsavel().invalid()
+        ) {
+          <p class="mt-1 text-xs text-danger">
+            {{ f.idUsuarioResponsavel().errors()[0]?.message }}
+          </p>
+        }
+      </div>
+
+      <app-campo
+        class="sm:col-span-3"
+        rotulo="E-mail do setor"
+        tipo="email"
+        [campo]="f.emailSetor"
+      />
+
+      <app-campo
+        class="sm:col-span-3"
+        rotulo="Telefone do setor"
+        tipo="tel"
+        [campo]="f.telefoneSetor"
+      />
+    </div>
+  </fieldset>
+
+  <div
+    class="sticky bottom-0 -mx-6 -mb-6 flex justify-end gap-2 border-t border-line bg-paper px-6 py-4"
+  >
+    <button
+      type="button"
+      class="btn btn-secundario"
+      (click)="cancelado.emit()"
+    >
+      Cancelar
+    </button>
+
+    <button
+      type="submit"
+      class="btn btn-primario"
+      [disabled]="
+        salvando() ||
+        carregandoClinicas() ||
+        carregandoUsuarios()
+      "
+    >
+      @if (salvando()) {
+        <app-icone
+          nome="loader-circle"
+          class="size-4 animate-spin"
+        />
+      }
+
+      {{ setor() ? 'Salvar alterações' : 'Cadastrar setor' }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,54 @@
+<form (submit)="salvar($event)" novalidate class="space-y-8">
+  <fieldset>
+    <legend class="float-left mb-4 w-full font-display text-lg font-semibold">Identificação</legend>
+    <div class="clear-both grid gap-4 sm:grid-cols-6">
+      <app-campo class="sm:col-span-3" rotulo="Razão social" [campo]="f.razaoSocial"/>
+      <app-campo class="sm:col-span-3" rotulo="Nome fantasia" [campo]="f.nomeFantasia" />
+      <app-campo class="sm:col-span-3" rotulo="CNPJ" [campo]="f.cnpj" modoTeclado="numeric" dica="Somente números" />
+      <app-campo class="sm:col-span-3" rotulo="Responsável legal" [campo]="f.nomeResponsavelLegalClinica" />
+      <app-campo class="sm:col-span-6" rotulo="Atividade principal" [campo]="f.atividadePrincipalClinica" />
+      <app-campo class="sm:col-span-6" rotulo="Missão" [campo]="f.missaoClinica" [multilinha]="true" />
+    </div>
+  </fieldset>
+
+  <fieldset class="border-t border-line pt-6">
+    <legend class="float-left mb-4 w-full font-display text-lg font-semibold">Endereço</legend>
+    <div class="clear-both grid gap-4 sm:grid-cols-6">
+      <app-campo class="sm:col-span-2" rotulo="CEP" [campo]="f.cepClinica" modoTeclado="numeric" dica="Somente números" />
+      <app-campo class="sm:col-span-4" rotulo="Rua" [campo]="f.ruaClinica" />
+      <app-campo class="sm:col-span-3" rotulo="Bairro" [campo]="f.bairroClinica" />
+      <app-campo class="sm:col-span-3" rotulo="Cidade" [campo]="f.cidadeClinica" />
+      <app-campo class="sm:col-span-2" rotulo="UF" [campo]="f.estadoClinica" />
+      <app-campo class="sm:col-span-4" rotulo="País" [campo]="f.paisClinica" />
+    </div>
+  </fieldset>
+
+  <fieldset class="border-t border-line pt-6">
+    <legend class="float-left mb-4 w-full font-display text-lg font-semibold">Contato</legend>
+    <div class="clear-both grid gap-4 sm:grid-cols-6">
+      <app-campo class="sm:col-span-3" rotulo="E-mail" tipo="email" [campo]="f.emailClinica" />
+      <app-campo class="sm:col-span-3" rotulo="Telefone" tipo="tel" [campo]="f.telefoneClinica" />
+    </div>
+  </fieldset>
+
+  <fieldset class="border-t border-line pt-6">
+    <legend class="float-left mb-4 w-full font-display text-lg font-semibold">Registros e alvarás</legend>
+    <div class="clear-both grid gap-4 sm:grid-cols-6">
+      <app-campo class="sm:col-span-3" rotulo="Alvará de funcionamento" [campo]="f.numeroAlvaraFuncionamentoClinica" />
+      <app-campo class="sm:col-span-3" rotulo="Alvará sanitário" [campo]="f.numeroAlvaraSanitario" />
+      <app-campo class="sm:col-span-2" rotulo="CRM da clínica" [campo]="f.registroCrmClinica" />
+      <app-campo class="sm:col-span-2" rotulo="Diretor técnico" [campo]="f.diretorTecnicoClinica" />
+      <app-campo class="sm:col-span-2" rotulo="CRM do diretor" [campo]="f.crmDiretorTecnicoClinica" />
+    </div>
+  </fieldset>
+
+  <div class="sticky bottom-0 -mx-6 -mb-6 flex justify-end gap-2 border-t border-line bg-paper px-6 py-4">
+    <button type="button" class="btn btn-secundario" (click)="cancelado.emit()">Cancelar</button>
+    <button type="submit" class="btn btn-primario" [disabled]="salvando()">
+      @if (salvando()) {
+        <app-icone nome="loader-circle" class="size-4 animate-spin" />
+      }
+      {{ clinica() ? 'Salvar alterações' : 'Cadastrar clínica' }}
+    </button>
+  </div>
+</form>

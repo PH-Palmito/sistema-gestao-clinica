@@ -1,0 +1,27 @@
+<form (submit)="salvar($event)" novalidate class="space-y-8">
+  <fieldset>
+    <legend class="float-left mb-4 w-full font-display text-lg font-semibold">Identificação</legend>
+    <div class="clear-both grid gap-4 sm:grid-cols-6">
+      <app-campo class="sm:col-span-6" rotulo="Razão social" [campo]="f.razaoSocialConvenio" />
+      <app-campo class="sm:col-span-6" rotulo="Nome fantasia" [campo]="f.nomeFantasiaConvenio" />
+      <app-campo class="sm:col-span-3" rotulo="Registro ANS" [campo]="f.registroAnsConvenio" modoTeclado="numeric" dica="6 dígitos" />
+      <app-campo class="sm:col-span-3" rotulo="CNPJ" [campo]="f.cnpjConvenio" modoTeclado="numeric" dica="Somente números" />
+    </div>
+  </fieldset>
+  <fieldset class="border-t border-line pt-6">
+    <legend class="float-left mb-4 w-full font-display text-lg font-semibold">Registros e contato</legend>
+    <div class="clear-both grid gap-4 sm:grid-cols-6">
+      <app-campo class="sm:col-span-3" rotulo="Inscrição municipal" [campo]="f.inscricaoMunicipalConvenio" />
+      <app-campo class="sm:col-span-3" rotulo="Código da prestadora" [campo]="f.codigoPrestadoraConvenio" />
+      <app-campo class="sm:col-span-3" rotulo="E-mail" tipo="email" [campo]="f.emailConvenio" />
+      <app-campo class="sm:col-span-3" rotulo="Telefone" tipo="tel" [campo]="f.telefoneConvenio" />
+    </div>
+  </fieldset>
+  <div class="sticky bottom-0 -mx-6 -mb-6 flex justify-end gap-2 border-t border-line bg-paper px-6 py-4">
+    <button type="button" class="btn btn-secundario" (click)="cancelado.emit()">Cancelar</button>
+    <button type="submit" class="btn btn-primario" [disabled]="salvando()">
+      @if (salvando()) { <app-icone nome="loader-circle" class="size-4 animate-spin" /> }
+      {{ convenio() ? 'Salvar alterações' : 'Cadastrar convênio' }}
+    </button>
+  </div>
+</form>

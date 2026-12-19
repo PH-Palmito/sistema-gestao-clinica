@@ -1,0 +1,185 @@
+<app-cabecalho-pagina titulo="Usuários" descricao="Quem acessa o sistema, com perfis de acesso, lotação e escala dos profissionais.">
+  <button type="button" class="btn btn-primario" (click)="abrirForm(null)">
+    <app-icone nome="plus" class="size-4" />
+    Novo usuário
+  </button>
+</app-cabecalho-pagina>
+
+<div class="mb-6 flex flex-wrap items-center gap-3">
+  <label class="relative min-w-64 flex-1">
+    <span class="sr-only">Buscar usuário</span>
+    <app-icone nome="search" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft" />
+    <input class="campo pl-9" placeholder="Buscar por nome, CPF ou e-mail" [value]="busca()" (input)="buscar($any($event.target).value)" />
+  </label>
+  <select class="campo w-auto" aria-label="Filtrar por perfil" [value]="perfil()" (change)="perfil.set($any($event.target).value)">
+    <option value="">Todos os perfis</option>
+    @for (p of perfis; track p.valor) {
+      <option [value]="p.valor">{{ p.rotulo }}</option>
+    }
+  </select>
+  <select class="campo w-auto" aria-label="Filtrar por clínica" [value]="idClinica()" (change)="idClinica.set($any($event.target).value)">
+    <option value="">Todas as clínicas</option>
+    @for (c of clinicas.hasValue() ? clinicas.value() : []; track c.idClinica) {
+      <option [value]="c.idClinica">{{ c.razaoSocial }}</option>
+    }
+  </select>
+  <div role="group" aria-label="Filtrar por status" class="flex rounded-lg border border-line bg-surface p-1">
+    @for (s of statusOpcoes; track s.valor) {
+      <button
+        type="button"
+        class="rounded-md px-3 py-1.5 text-sm transition-colors"
+        [class]="status() === s.valor ? 'bg-pine font-bold text-on-pine' : 'text-ink-soft hover:text-ink'"
+        [attr.aria-pressed]="status() === s.valor"
+        (click)="status.set(s.valor)"
+      >
+        {{ s.rotulo }}
+      </button>
+    }
+  </div>
+</div>
+
+@if (erro(); as mensagem) {
+  <p class="rounded-lg bg-danger-wash px-4 py-3 text-sm text-danger">{{ mensagem }}</p>
+} @else if (lista.isLoading() && !lista.hasValue()) {
+  <div class="space-y-2" aria-label="Carregando usuários">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="h-16 animate-pulse rounded-xl bg-pine-wash/60"></div>
+    }
+  </div>
+} @else if (usuarios().length === 0) {
+  @if (filtrando()) {
+    <app-estado-vazio titulo="Nenhum usuário encontrado" texto="Nenhum usuário corresponde aos filtros escolhidos.">
+      <button type="button" class="btn btn-secundario" (click)="limparFiltros()">Limpar filtros</button>
+    </app-estado-vazio>
+  } @else {
+    <app-estado-vazio titulo="Nenhum usuário ativo" texto="Cadastre quem vai usar o sistema e defina o perfil de cada um.">
+      <button type="button" class="btn btn-primario" (click)="abrirForm(null)">Cadastrar usuário</button>
+    </app-estado-vazio>
+  }
+} @else {
+  <div class="overflow-x-auto rounded-2xl border border-line bg-surface">
+    <table class="w-full min-w-[720px] text-left text-sm">
+      <thead class="border-b border-line text-ink-soft">
+        <tr>
+          <th class="px-5 py-3 font-normal">Usuário</th>
+          <th class="px-5 py-3 font-normal">Perfis</th>
+          <th class="hidden px-5 py-3 font-normal lg:table-cell">Lotação</th>
+          <th class="px-5 py-3 font-normal">Status</th>
+          <th class="px-5 py-3 font-normal"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of usuarios(); track u.idUsuario) {
+          <tr class="border-b border-line last:border-b-0" animate.enter="anim-surgir">
+            <td class="px-5 py-4">
+              <p class="font-bold">{{ u.nomeUsuario }}</p>
+              <p class="text-ink-soft tabular-nums">{{ formatarCpf(u.cpfUsuario) }}</p>
+              @if (u.colaborador; as c) {
+                <p class="text-xs text-ink-soft">{{ c.tipoConselho }} {{ c.numeroConselho }}, {{ c.especialidade }}</p>
+              }
+            </td>
+            <td class="px-5 py-4">
+              <div class="flex flex-wrap gap-1">
+                @for (p of u.perfis; track p) {
+                  <span class="rounded-full bg-pine-wash px-2.5 py-0.5 text-xs font-bold text-pine">{{ rotuloPerfil[p] ?? p }}</span>
+                }
+              </div>
+            </td>
+            <td class="hidden px-5 py-4 text-ink-soft lg:table-cell">{{ lotacao(u) }}</td>
+            <td class="px-5 py-4"><app-status [ativo]="u.statusUsuario" rotuloAtivo="Ativo" rotuloInativo="Inativo" /></td>
+            <td class="px-5 py-4">
+              <div class="flex justify-end gap-1">
+                <button type="button" class="btn btn-fantasma px-2.5" [attr.aria-label]="'Editar ' + u.nomeUsuario" title="Editar" (click)="abrirForm(u)">
+                  <app-icone nome="pencil" class="size-4" />
+                </button>
+                @if (ehColaborador(u)) {
+                  <button type="button" class="btn btn-fantasma px-2.5" [attr.aria-label]="'Escala de ' + u.nomeUsuario" title="Escala de trabalho" (click)="abrirEscala(u)">
+                    <app-icone nome="calendar-clock" class="size-4" />
+                  </button>
+                }
+                <button type="button" class="btn btn-fantasma px-2.5" [attr.aria-label]="'Redefinir senha de ' + u.nomeUsuario" title="Redefinir senha" (click)="abrirSenha(u)">
+                  <app-icone nome="key-round" class="size-4" />
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-fantasma px-2.5"
+                  [attr.aria-label]="(u.statusUsuario ? 'Inativar ' : 'Reativar ') + u.nomeUsuario"
+                  [title]="u.statusUsuario ? 'Inativar' : 'Reativar'"
+                  (click)="pedirConfirmacao(u)"
+                >
+                  <app-icone [nome]="u.statusUsuario ? 'power' : 'rotate-ccw'" class="size-4" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<app-gaveta
+  [aberto]="formAberto()"
+  [titulo]="emEdicao() ? 'Editar usuário' : 'Novo usuário'"
+  [descricao]="emEdicao()?.nomeUsuario ?? 'Os campos obrigatórios estão indicados.'"
+  (fechar)="formAberto.set(false)"
+>
+  @for (v of [versao()]; track v) {
+    <app-form-usuario [usuario]="emEdicao()" (salvo)="aoSalvar()" (cancelado)="formAberto.set(false)" />
+  }
+</app-gaveta>
+
+<app-gaveta
+  [aberto]="escalaAberta()"
+  titulo="Escala de trabalho"
+  [descricao]="escalaDe()?.nomeUsuario ?? ''"
+  (fechar)="escalaAberta.set(false)"
+>
+  @if (escalaDe(); as u) {
+    <app-escala-colaborador [idColaborador]="u.idUsuario" />
+  }
+</app-gaveta>
+
+<app-gaveta largura="sm" [aberto]="senhaAberta()" titulo="Redefinir senha" [descricao]="senhaDe()?.nomeUsuario ?? ''" (fechar)="senhaAberta.set(false)">
+  <form class="space-y-5" (submit)="redefinirSenha($event)" novalidate>
+    <p class="text-sm text-ink-soft">A pessoa passa a entrar com a nova senha e pode trocá-la depois em "Meus dados".</p>
+    <label class="block text-sm font-bold">
+      Nova senha
+      <input class="campo mt-1.5 font-normal" type="password" autocomplete="new-password" [value]="novaSenha()" (input)="novaSenha.set($any($event.target).value)" />
+    </label>
+    <label class="block text-sm font-bold">
+      Repita a nova senha
+      <input class="campo mt-1.5 font-normal" type="password" autocomplete="new-password" [value]="confirmacaoSenha()" (input)="confirmacaoSenha.set($any($event.target).value)" />
+    </label>
+    @if (erroSenha(); as mensagem) {
+      <p class="text-sm text-danger" role="alert">{{ mensagem }}</p>
+    }
+    <div class="flex justify-end gap-2">
+      <button type="button" class="btn btn-secundario" (click)="senhaAberta.set(false)">Cancelar</button>
+      <button type="submit" class="btn btn-primario" [disabled]="ocupado()">Redefinir senha</button>
+    </div>
+  </form>
+</app-gaveta>
+
+<app-gaveta
+  largura="sm"
+  [aberto]="confirmacaoAberta()"
+  [titulo]="confirmando()?.statusUsuario ? 'Inativar usuário?' : 'Reativar usuário?'"
+  (fechar)="confirmacaoAberta.set(false)"
+>
+  @if (confirmando(); as u) {
+    <p class="text-ink-soft">
+      @if (u.statusUsuario) {
+        {{ u.nomeUsuario }} deixará de conseguir entrar no sistema. Os registros feitos por essa pessoa continuam guardados.
+      } @else {
+        {{ u.nomeUsuario }} voltará a conseguir entrar no sistema com a senha atual.
+      }
+    </p>
+    <div class="mt-8 flex justify-end gap-2">
+      <button type="button" class="btn btn-secundario" (click)="confirmacaoAberta.set(false)">Cancelar</button>
+      <button type="button" class="btn" [class]="u.statusUsuario ? 'btn-perigo' : 'btn-primario'" [disabled]="ocupado()" (click)="confirmarStatus()">
+        {{ u.statusUsuario ? 'Inativar usuário' : 'Reativar usuário' }}
+      </button>
+    </div>
+  }
+</app-gaveta>

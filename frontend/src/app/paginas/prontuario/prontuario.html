@@ -1,0 +1,330 @@
+<a class="btn btn-fantasma mb-5" [routerLink]="voltar">← Voltar aos pacientes</a>
+<app-cabecalho-pagina
+  titulo="Prontuário"
+  descricao="Dados administrativos e histórico dos atendimentos do paciente."
+/>
+@if (prontuario.error()) {
+  <div class="rounded-xl bg-danger-wash p-5 text-danger" role="alert">
+    <p>{{ erro(prontuario.error()).mensagem }}</p>
+    <button type="button" class="btn btn-secundario mt-3" (click)="prontuario.reload()">
+      Tentar novamente
+    </button>
+  </div>
+} @else if (!prontuario.hasValue()) {
+  <p class="rounded-xl bg-surface p-6 text-ink-soft" role="status">Carregando prontuário…</p>
+} @else {
+  @let p = prontuario.value();
+  <section
+    class="rounded-2xl border border-line bg-surface p-6"
+    aria-label="Identificação do paciente"
+  >
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <p class="text-sm text-ink-soft">Prontuário #{{ p.idProntuario }}</p>
+        <h2 class="mt-1 font-display text-3xl font-semibold">{{ p.paciente.nomePaciente }}</h2>
+        <p class="mt-2 text-ink-soft">CPF {{ formatarCpf(p.paciente.cpfPaciente) }}</p>
+      </div>
+      <app-status
+        [ativo]="p.statusProntuario"
+        rotuloAtivo="Prontuário ativo"
+        rotuloInativo="Prontuário inativo"
+      />
+    </div>
+    <dl class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <dt class="text-sm text-ink-soft">Nascimento</dt>
+        <dd class="mt-1 font-medium">
+          {{
+            p.paciente.dataNascimentoPaciente
+              ? formatarData(p.paciente.dataNascimentoPaciente)
+              : 'Não informado'
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-sm text-ink-soft">Telefone</dt>
+        <dd class="mt-1 font-medium">{{ p.paciente.telefonePaciente || 'Não informado' }}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-ink-soft">E-mail</dt>
+        <dd class="mt-1 break-all font-medium">
+          {{ p.paciente.emailPaciente || 'Não informado' }}
+        </dd>
+      </div>
+      <div>
+        <dt class="text-sm text-ink-soft">Abertura do prontuário</dt>
+        <dd class="mt-1 font-medium">{{ formatarData(p.dataCadastroProntuario) }}</dd>
+      </div>
+    </dl>
+    @if (!p.paciente.statusPaciente) {
+      <p class="mt-5 rounded-lg bg-amber-wash p-3 text-sm text-amber-ink">
+        Paciente inativo. Os registros anteriores permanecem disponíveis.
+      </p>
+    }
+    @if (!p.statusProntuario) {
+      <div class="mt-5 rounded-lg bg-amber-wash p-4 text-sm text-amber-ink">
+        <p class="font-bold">Novos atendimentos estão bloqueados neste prontuário.</p>
+        <p class="mt-2 whitespace-pre-wrap">
+          {{ p.motivoInativacaoProntuario || 'Motivo não informado' }}
+        </p>
+        @if (p.dataInativacaoProntuario) {
+          <p class="mt-2">Inativado em {{ formatarDataHora(p.dataInativacaoProntuario) }}</p>
+        }
+      </div>
+    }
+  </section>
+
+  <section
+    class="mt-6 rounded-2xl border border-line bg-surface p-6"
+    aria-label="Convênio do prontuário"
+  >
+    <h2 class="font-display text-2xl font-semibold">Convênio</h2>
+    <p class="mt-2 text-ink-soft">
+      {{ p.nomeConvenio || 'Sem convênio vinculado'
+      }}{{ p.idConvenio && !p.convenioAtivo ? ' (inativo)' : '' }}
+    </p>
+    @if (podeConvenio()) {
+      @if (convenios.error()) {
+        <p class="mt-3 text-sm text-danger" role="alert">{{ erro(convenios.error()).mensagem }}</p>
+        <button class="btn btn-secundario mt-2" type="button" (click)="convenios.reload()">
+          Recarregar convênios
+        </button>
+      }
+      <form
+        class="mt-4 flex flex-wrap items-end gap-3"
+        (submit)="salvarConvenio(); $event.preventDefault()"
+      >
+        <label class="min-w-60 flex-1 text-sm font-bold"
+          >Selecionar convênio<select
+            class="campo mt-2"
+            [value]="selecionado()"
+            (change)="selecionado.set($any($event.target).value)"
+            [disabled]="convenios.isLoading() || !!convenios.error() || salvando()"
+          >
+            <option value="">Sem convênio</option>
+            @if (p.idConvenio && !p.convenioAtivo) {
+              <option [value]="p.idConvenio" disabled>{{ p.nomeConvenio }} (inativo)</option>
+            }
+            @for (c of convenios.hasValue() ? convenios.value() : []; track c.idConvenio) {
+              <option [value]="c.idConvenio">{{ c.razaoSocialConvenio }}</option>
+            }
+          </select></label
+        ><button
+          type="submit"
+          class="btn btn-primario"
+          [disabled]="
+            salvando() || !alterouConvenio() || convenios.isLoading() || !!convenios.error()
+          "
+        >
+          Salvar convênio
+        </button>
+      </form>
+    }
+  </section>
+
+  @if (podeClinico()) {
+    <section class="mt-8" aria-label="Histórico clínico">
+      <h2 class="font-display text-2xl font-semibold">Histórico de atendimentos</h2>
+      <p class="mt-2 mb-5 text-sm text-ink-soft">
+        {{
+          administrador()
+            ? 'Atendimentos deste paciente, do mais recente ao mais antigo.'
+            : 'Seus atendimentos deste paciente, conforme as permissões do sistema.'
+        }}
+      </p>
+      @if (historico.error()) {
+        <div class="rounded-xl bg-danger-wash p-4 text-danger" role="alert">
+          <p>{{ erro(historico.error()).mensagem }}</p>
+          <button class="btn btn-secundario mt-2" type="button" (click)="historico.reload()">
+            Recarregar histórico
+          </button>
+        </div>
+      } @else if (historico.isLoading() || !historico.hasValue()) {
+        <p class="p-4 text-ink-soft" role="status">Carregando histórico…</p>
+      } @else if (!historico.value().content.length) {
+        <app-estado-vazio
+          titulo="Nenhum atendimento encontrado"
+          texto="Os atendimentos aparecerão aqui após serem iniciados pela tela de Atendimentos."
+        />
+      } @else {
+        <div class="overflow-x-auto rounded-2xl border border-line bg-surface">
+          <table class="w-full min-w-[640px] text-left text-sm">
+            <thead class="border-b border-line text-ink-soft">
+              <tr>
+                <th class="px-5 py-3 font-normal">Início</th>
+                <th class="px-5 py-3 font-normal">Profissional</th>
+                <th class="px-5 py-3 font-normal">Situação</th>
+                <th class="px-5 py-3 font-normal">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of historico.value().content; track a.idAtendimento) {
+                <tr class="border-b border-line last:border-0">
+                  <td class="px-5 py-4">{{ formatarDataHora(a.inicioAtendimento) }}</td>
+                  <td class="px-5 py-4 font-medium">{{ a.nomeColaborador }}</td>
+                  <td class="px-5 py-4">
+                    <app-status
+                      [ativo]="a.statusAtendimento"
+                      rotuloAtivo="Em andamento"
+                      rotuloInativo="Finalizado"
+                    />
+                  </td>
+                  <td class="px-5 py-4">
+                    <button
+                      type="button"
+                      class="btn btn-secundario"
+                      [disabled]="carregandoDetalhe()"
+                      (click)="abrirAtendimento(a.idAtendimento)"
+                      [attr.aria-label]="'Ver atendimento ' + a.idAtendimento"
+                    >
+                      Ver atendimento
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-soft">
+          <p>
+            {{ historico.value().page.totalElements }}
+            {{
+              historico.value().page.totalElements === 1
+                ? 'atendimento encontrado'
+                : 'atendimentos encontrados'
+            }}
+          </p>
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              class="btn btn-secundario"
+              [disabled]="pagina() === 0"
+              (click)="paginar(-1)"
+            >
+              Anterior</button
+            ><span>Página {{ pagina() + 1 }} de {{ historico.value().page.totalPages }}</span
+            ><button
+              type="button"
+              class="btn btn-secundario"
+              [disabled]="pagina() + 1 >= historico.value().page.totalPages"
+              (click)="paginar(1)"
+            >
+              Próxima
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+
+    <section id="orientacoes" class="mt-8 scroll-mt-6" aria-label="Orientações de enfermagem">
+      <h2 class="font-display text-2xl font-semibold">Orientações de enfermagem</h2>
+      <p class="mb-4 text-sm text-ink-soft">Cuidados orientados ao paciente pela equipe de enfermagem.</p>
+      <app-lista-orientacoes [idPaciente]="idPacienteNumero()" [idAtendimento]="idAtendimentoAtalho()" />
+    </section>
+  } @else {
+    <p class="mt-6 rounded-xl border border-line bg-surface p-5 text-sm text-ink-soft">
+      Seu perfil permite consultar os dados administrativos. O conteúdo clínico dos atendimentos é
+      restrito aos perfis autorizados.
+    </p>
+  }
+
+  @if (administrador()) {
+    <section
+      class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-6"
+    >
+      <div>
+        <h2 class="font-display text-xl font-semibold">Situação do prontuário</h2>
+        <p class="mt-1 text-sm text-ink-soft">
+          A mudança de status preserva o histórico e é registrada na auditoria.
+        </p>
+      </div>
+      <button
+        class="btn btn-secundario"
+        type="button"
+        [disabled]="salvando()"
+        (click)="abrirStatus()"
+      >
+        {{ p.statusProntuario ? 'Inativar prontuário' : 'Reativar prontuário' }}
+      </button>
+    </section>
+  }
+}
+
+<app-gaveta
+  [aberto]="detalhe() !== null"
+  titulo="Detalhes do atendimento"
+  (fechar)="detalhe.set(null)"
+>
+  @if (detalhe(); as d) {
+    <p class="font-display text-xl font-semibold">{{ d.atendimento.nomeColaborador }}</p>
+    <p class="mt-2 text-sm text-ink-soft">
+      {{ formatarDataHora(d.atendimento.inicioAtendimento) }}
+      @if (d.atendimento.horarioEncerramentoAtendimento) {
+        · Encerrado às {{ d.atendimento.horarioEncerramentoAtendimento }}
+      }
+    </p>
+    <dl class="mt-6 space-y-6">
+      <div>
+        <dt class="font-bold">Sintomas</dt>
+        <dd class="mt-2 whitespace-pre-wrap break-words text-ink-soft">
+          {{ d.atendimento.sintomasAtendimento }}
+        </dd>
+      </div>
+      <div>
+        <dt class="font-bold">Diagnóstico registrado</dt>
+        <dd class="mt-2 whitespace-pre-wrap break-words text-ink-soft">
+          {{ d.atendimento.diagnosticoColaboradorAtendimento }}
+        </dd>
+      </div>
+      <div>
+        <dt class="font-bold">Classificação</dt>
+        <dd class="mt-2 text-ink-soft">{{ d.classificacao || 'Não registrada' }}</dd>
+      </div>
+      <div>
+        <dt class="font-bold">Tratamento registrado</dt>
+        <dd class="mt-2 whitespace-pre-wrap break-words text-ink-soft">
+          {{ d.tratamento || 'Não registrado' }}
+        </dd>
+      </div>
+    </dl>
+  }
+</app-gaveta>
+<app-gaveta
+  [aberto]="confirmacao()"
+  [titulo]="ativo() ? 'Inativar prontuário' : 'Reativar prontuário'"
+  largura="sm"
+  (fechar)="confirmacao.set(false)"
+>
+  <form (submit)="confirmarStatus(); $event.preventDefault()">
+    <p class="text-sm text-ink-soft">
+      {{
+        ativo()
+          ? 'A inativação bloqueia novos atendimentos e mantém o histórico disponível. Não é possível inativar com atendimento em andamento.'
+          : 'A reativação permite iniciar novos atendimentos neste prontuário.'
+      }}
+    </p>
+    @if (ativo()) {
+      <label class="mt-5 block text-sm font-bold"
+        >Motivo da inativação<textarea
+          class="campo mt-2 min-h-28"
+          required
+          maxlength="500"
+          [value]="motivo"
+          (input)="motivo = $any($event.target).value"
+        ></textarea>
+      </label>
+    }
+    <div class="mt-6 flex justify-end gap-2">
+      <button
+        class="btn btn-secundario"
+        type="button"
+        [disabled]="salvando()"
+        (click)="confirmacao.set(false)"
+      >
+        Cancelar</button
+      ><button class="btn btn-primario" type="submit" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando…' : 'Confirmar' }}
+      </button>
+    </div>
+  </form>
+</app-gaveta>
